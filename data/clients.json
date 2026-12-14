@@ -1,0 +1,383 @@
+[
+  {
+    "id": "pizzaa-chef-1797275937052",
+    "companyName": "Pizzaa Chef",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/pizzaa-chef-1797275937052-1.webp",
+    "images": [
+      "/uploads/pizzaa-chef-1797275937052-1.webp"
+    ],
+    "createdAt": "2026-12-14T19:18:57.056Z"
+  },
+  {
+    "id": "smoky-docky-1797275919234",
+    "companyName": "Smoky Docky",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/smoky-docky-1797275919234-1.webp",
+    "images": [
+      "/uploads/smoky-docky-1797275919234-1.webp"
+    ],
+    "createdAt": "2026-12-14T19:18:39.238Z"
+  },
+  {
+    "id": "sitara-dakshin-1797275902246",
+    "companyName": "Sitara Dakshin",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Custom (Bespoke Shape / Acrylic Card / Menu Stand)",
+    "image": "/uploads/sitara-dakshin-1797275902246-1.webp",
+    "images": [
+      "/uploads/sitara-dakshin-1797275902246-1.webp",
+      "/uploads/sitara-dakshin-1797275902246-2.webp"
+    ],
+    "createdAt": "2026-12-14T19:18:22.252Z"
+  },
+  {
+    "id": "nirantaram-coffee-house-1797275842981",
+    "companyName": "Nirantaram Coffee House",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Custom (Bespoke Shape / Acrylic Card / Menu Stand)",
+    "image": "/uploads/nirantaram-coffee-house-1797275842981-1.webp",
+    "images": [
+      "/uploads/nirantaram-coffee-house-1797275842981-1.webp",
+      "/uploads/nirantaram-coffee-house-1797275842981-2.webp",
+      "/uploads/nirantaram-coffee-house-1797275952773-3.webp"
+    ],
+    "createdAt": "2026-12-14T19:17:22.985Z"
+  },
+  {
+    "id": "mandi-king-1797275797849",
+    "companyName": "Mandi King",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/mandi-king-1797275797849-1.webp",
+    "images": [
+      "/uploads/mandi-king-1797275797849-1.webp"
+    ],
+    "createdAt": "2026-12-14T19:16:37.853Z"
+  },
+  {
+    "id": "nikaa-briyani-1797275774017",
+    "companyName": "Nikaa Briyani",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/nikaa-briyani-1797275774017-1.webp",
+    "images": [
+      "/uploads/nikaa-briyani-1797275774017-1.webp"
+    ],
+    "createdAt": "2026-12-14T19:16:14.021Z"
+  },
+  {
+    "id": "amadora-ice-cream-1797275753966",
+    "companyName": "Amadora Ice cream",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Custom (Bespoke Shape / Acrylic Card / Menu Stand)",
+    "image": "/uploads/amadora-ice-cream-1797275753966-1.webp",
+    "images": [
+      "/uploads/amadora-ice-cream-1797275753966-1.webp"
+    ],
+    "createdAt": "2026-12-14T19:15:53.970Z"
+  },
+  {
+    "id": "alore-the-origin-of-feast-1797275697979",
+    "companyName": "Alore - The Origin of Feast",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/alore-the-origin-of-feast-1797275697979-1.webp",
+    "images": [
+      "/uploads/alore-the-origin-of-feast-1797275697979-1.webp"
+    ],
+    "createdAt": "2026-12-14T19:14:57.983Z"
+  },
+  {
+    "id": "cut-style-salon-1797275379326",
+    "companyName": "Cut & Style Salon",
+    "category": "Salons & Studios",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/cut-style-salon-1797275379326.webp",
+    "createdAt": "2026-12-14T19:09:39.329Z",
+    "images": [
+      "/uploads/cut-style-salon-1797275379326.webp"
+    ]
+  },
+  {
+    "id": "blr-brewing-co-1797275360777",
+    "companyName": "Blr Brewing Co",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/blr-brewing-co-1797275360777.webp",
+    "createdAt": "2026-12-14T19:09:20.781Z",
+    "images": [
+      "/uploads/blr-brewing-co-1797275360777.webp",
+      "/uploads/blr-brewing-co-1797275724448-2.webp"
+    ]
+  },
+  {
+    "id": "wok-and-roll-1797275340090",
+    "companyName": "Wok and Roll",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/wok-and-roll-1797275340090.webp",
+    "createdAt": "2026-12-14T19:09:00.093Z",
+    "images": [
+      "/uploads/wok-and-roll-1797275340090.webp"
+    ]
+  },
+  {
+    "id": "bubble-island-1797275317687",
+    "companyName": "Bubble Island",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/bubble-island-1797275317687.webp",
+    "createdAt": "2026-12-14T19:08:37.693Z",
+    "images": [
+      "/uploads/bubble-island-1797275317687.webp"
+    ]
+  },
+  {
+    "id": "eleve-salon-1797275300809",
+    "companyName": "Eleve Salon",
+    "category": "Salons & Studios",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/eleve-salon-1797275300809.webp",
+    "createdAt": "2026-12-14T19:08:20.811Z",
+    "images": [
+      "/uploads/eleve-salon-1797275300809.webp"
+    ]
+  },
+  {
+    "id": "beankind-1797275282719",
+    "companyName": "Beankind",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/beankind-1797275282719.webp",
+    "createdAt": "2026-12-14T19:08:02.722Z",
+    "images": [
+      "/uploads/beankind-1797275282719.webp"
+    ]
+  },
+  {
+    "id": "hey-habibi-1797275264590",
+    "companyName": "Hey Habibi",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/hey-habibi-1797275264590.webp",
+    "createdAt": "2026-12-14T19:07:44.607Z",
+    "images": [
+      "/uploads/hey-habibi-1797275264590.webp"
+    ]
+  },
+  {
+    "id": "good-mood-ice-cream-1797275250454",
+    "companyName": "Good Mood Ice cream",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/good-mood-ice-cream-1797275250454.webp",
+    "createdAt": "2026-12-14T19:07:30.458Z",
+    "images": [
+      "/uploads/good-mood-ice-cream-1797275250454.webp"
+    ]
+  },
+  {
+    "id": "amadora-ice-cream-1797275219295",
+    "companyName": "Amadora Ice Cream",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/amadora-ice-cream-1797275219295.webp",
+    "createdAt": "2026-12-14T19:06:59.298Z",
+    "images": [
+      "/uploads/amadora-ice-cream-1797275219295.webp"
+    ]
+  },
+  {
+    "id": "frank-provost-salon-1797275199559",
+    "companyName": "Frank Provost Salon",
+    "category": "Salons & Studios",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/frank-provost-salon-1797275199559.webp",
+    "createdAt": "2026-12-14T19:06:39.562Z",
+    "images": [
+      "/uploads/frank-provost-salon-1797275199559.webp"
+    ]
+  },
+  {
+    "id": "the-estate-deli-1797275176295",
+    "companyName": "The Estate Deli",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/the-estate-deli-1797275176295.webp",
+    "createdAt": "2026-12-14T19:06:16.299Z",
+    "images": [
+      "/uploads/the-estate-deli-1797275176295.webp"
+    ]
+  },
+  {
+    "id": "aahar-cafe-1797275158000",
+    "companyName": "Aahar Cafe",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/aahar-cafe-1797275158000.webp",
+    "createdAt": "2026-12-14T19:05:58.005Z",
+    "images": [
+      "/uploads/aahar-cafe-1797275158000.webp"
+    ]
+  },
+  {
+    "id": "hunaaan-1797275147150",
+    "companyName": "Hunaaan",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/uploads/hunaaan-1797275147150.webp",
+    "createdAt": "2026-12-14T19:05:47.154Z",
+    "images": [
+      "/uploads/hunaaan-1797275147150.webp"
+    ]
+  },
+  {
+    "id": "kimchi-co-1797275133520",
+    "companyName": "Kimchi & Co",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/kimchi-co-1797275133520.webp",
+    "createdAt": "2026-12-14T19:05:33.523Z",
+    "images": [
+      "/uploads/kimchi-co-1797275133520.webp"
+    ]
+  },
+  {
+    "id": "the-big-bean-cafe-1797275123365",
+    "companyName": "The Big Bean Cafe",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/the-big-bean-cafe-1797275123365.webp",
+    "createdAt": "2026-12-14T19:05:23.369Z",
+    "images": [
+      "/uploads/the-big-bean-cafe-1797275123365.webp"
+    ]
+  },
+  {
+    "id": "the-kapi-co-1797275110134",
+    "companyName": "The Kapi Co",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/the-kapi-co-1797275110134.webp",
+    "createdAt": "2026-12-14T19:05:10.138Z",
+    "images": [
+      "/uploads/the-kapi-co-1797275110134.webp"
+    ]
+  },
+  {
+    "id": "saiko-sushi-house-1797275079062",
+    "companyName": "Saiko Sushi House",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/saiko-sushi-house-1797275079062.webp",
+    "createdAt": "2026-12-14T19:04:39.066Z",
+    "images": [
+      "/uploads/saiko-sushi-house-1797275079062.webp"
+    ]
+  },
+  {
+    "id": "offbeat-cafe-1797275064606",
+    "companyName": "Offbeat Cafe",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/offbeat-cafe-1797275064606.webp",
+    "createdAt": "2026-12-14T19:04:24.611Z",
+    "images": [
+      "/uploads/offbeat-cafe-1797275064606.webp"
+    ]
+  },
+  {
+    "id": "avocadoes-brownies-1797275046632",
+    "companyName": "Avocadoes & Brownies",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/uploads/avocadoes-brownies-1797275046632.webp",
+    "createdAt": "2026-12-14T19:04:06.636Z",
+    "images": [
+      "/uploads/avocadoes-brownies-1797275046632.webp"
+    ]
+  },
+  {
+    "id": "play-salon-indiranagar",
+    "companyName": "Play Salon Indiranagar",
+    "category": "Salons & Studios",
+    "productGiven": "Tapto Custom + Tapto Duo (Google Review + Instagram)",
+    "image": "/assets/clients/client-1.jpeg",
+    "images": [
+      "/assets/clients/client-1.jpeg"
+    ]
+  },
+  {
+    "id": "toni-guy-jayanagar",
+    "companyName": "Toni & Guy Essensuals Jayanagar",
+    "category": "Salons & Studios",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/assets/clients/client-2.jpeg",
+    "images": [
+      "/assets/clients/client-2.jpeg"
+    ]
+  },
+  {
+    "id": "the-bloom-cafe",
+    "companyName": "Zed The Baker",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/assets/clients/client-3.jpeg",
+    "images": [
+      "/assets/clients/client-3.jpeg"
+    ]
+  },
+  {
+    "id": "manah-cafe-pilates",
+    "companyName": "Manah Cafe",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/assets/clients/client-4.jpeg",
+    "images": [
+      "/assets/clients/client-4.jpeg"
+    ]
+  },
+  {
+    "id": "beanlore",
+    "companyName": "Beanlore",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/assets/clients/client-6.jpeg",
+    "images": [
+      "/assets/clients/client-6.jpeg"
+    ]
+  },
+  {
+    "id": "ikoi-tokyo",
+    "companyName": "IKOI",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/assets/clients/ikoi-stand.jpeg",
+    "images": [
+      "/assets/clients/ikoi-stand.jpeg"
+    ]
+  },
+  {
+    "id": "house-of-kubide",
+    "companyName": "House of Koobideh & Maraheb",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto's Google Review Stand",
+    "image": "/assets/clients/client-7.jpeg",
+    "images": [
+      "/assets/clients/client-7.jpeg"
+    ]
+  },
+  {
+    "id": "dayal-ben",
+    "companyName": "Kura Cafe",
+    "category": "Cafes & Restaurants",
+    "productGiven": "Tapto Duo (Google Review + Instagram)",
+    "image": "/assets/clients/kora-stands.jpeg",
+    "images": [
+      "/assets/clients/kora-stands.jpeg"
+    ]
+  }
+]
