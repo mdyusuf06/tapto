@@ -10,13 +10,6 @@ const nextConfig: NextConfig = {
         pathname: "/storage/v1/object/public/**",
       },
     ],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "hdyzoytmnbjlmxodjhoi.supabase.co",
-        pathname: "/storage/v1/object/public/**",
-      },
-    ],
   },
   turbopack: {
     rules: {
