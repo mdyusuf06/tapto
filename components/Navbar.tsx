@@ -43,7 +43,7 @@ export default function Navbar({ onOrderClick }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#E2E8F0] bg-white">
-      <div className="mx-auto flex h-18 max-w-[1320px] items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
         {/* Left: Seamless, Larger Tapto Logo */}
         <a
           href="#top"
@@ -59,7 +59,7 @@ export default function Navbar({ onOrderClick }: NavbarProps) {
             width={220}
             height={76}
             priority
-            className="h-10 w-auto object-contain mix-blend-multiply sm:h-12"
+            className="h-9 w-auto object-contain mix-blend-multiply sm:h-12"
           />
         </a>
 
@@ -88,7 +88,7 @@ export default function Navbar({ onOrderClick }: NavbarProps) {
           <button
             type="button"
             onClick={handleOrder}
-            className="swiss-btn-primary cursor-pointer rounded-full px-4 py-2 text-xs font-semibold sm:px-5 sm:py-2.5 sm:text-sm"
+            className="swiss-btn-primary cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold sm:px-5 sm:py-2.5 sm:text-sm"
           >
             Order Now
           </button>
@@ -98,7 +98,7 @@ export default function Navbar({ onOrderClick }: NavbarProps) {
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#071324] transition-colors hover:bg-[#F8FAFC] lg:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#071324] transition-colors hover:bg-[#F8FAFC] lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" />

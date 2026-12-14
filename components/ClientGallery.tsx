@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   CLIENT_CATEGORIES,
   ClientCategory,
@@ -15,6 +15,9 @@ export default function ClientGallery() {
     useState<ClientCategory>("All");
   const [clients, setClients] = useState<ClientDeployment[]>(DEFAULT_CLIENTS);
   const [slideIndexes, setSlideIndexes] = useState<Record<string, number>>({});
+  const [lightboxClient, setLightboxClient] =
+    useState<ClientDeployment | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -38,12 +41,26 @@ export default function ClientGallery() {
     };
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxClient(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const filteredClients = useMemo(() => {
     if (selectedCategory === "All") return clients;
     return clients.filter((c) => c.category === selectedCategory);
   }, [clients, selectedCategory]);
 
-  const stepSlide = (clientId: string, total: number, delta: number) => {
+  const stepSlide = (
+    e: React.MouseEvent,
+    clientId: string,
+    total: number,
+    delta: number
+  ) => {
+    e.stopPropagation();
     setSlideIndexes((prev) => {
       const current = prev[clientId] ?? 0;
       const next = (current + delta + total) % total;
@@ -51,24 +68,36 @@ export default function ClientGallery() {
     });
   };
 
+  const openLightbox = (client: ClientDeployment, initialIdx: number) => {
+    setLightboxClient(client);
+    setLightboxIndex(initialIdx);
+  };
+
+  const lightboxPhotos = useMemo(() => {
+    if (!lightboxClient) return [];
+    return lightboxClient.images && lightboxClient.images.length > 0
+      ? lightboxClient.images
+      : [lightboxClient.image];
+  }, [lightboxClient]);
+
   return (
     <section
       id="client-wall"
-      className="w-full scroll-mt-20 border-t border-[#E2E8F0] bg-[#F4F7FB] py-16"
+      className="w-full scroll-mt-20 border-t border-[#E2E8F0] bg-[#F4F7FB] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-        {/* Header + Clean Filter Tabs */}
-        <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        {/* Header + Horizontally Scrollable Mobile Filter Tabs */}
+        <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-10 md:flex-row md:items-end">
           <div>
             <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#0066FF] uppercase">
               Client Wall
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#071324] sm:text-4xl">
+            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#071324] sm:mt-2 sm:text-4xl">
               Trusted Across Bengaluru
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             {CLIENT_CATEGORIES.map((category) => {
               const active = selectedCategory === category;
               return (
@@ -76,7 +105,7 @@ export default function ClientGallery() {
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                  className={`shrink-0 cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                     active
                       ? "border-[#0066FF] bg-[#0066FF] text-white"
                       : "border-[#E2E8F0] bg-white text-[#071324]/75 hover:border-[#CBD5E1] hover:text-[#071324]"
@@ -89,8 +118,8 @@ export default function ClientGallery() {
           </div>
         </div>
 
-        {/* Clean Unobscured Client Grid */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Sleek 2-Column Mobile App Grid -> 3/4 Col Desktop */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
           {filteredClients.map((client) => {
             const photos =
               client.images && client.images.length > 0
@@ -106,15 +135,16 @@ export default function ClientGallery() {
             return (
               <article
                 key={client.id}
-                className="group swiss-card-hover overflow-hidden rounded-3xl p-3.5"
+                onClick={() => openLightbox(client, activeIndex)}
+                className="group swiss-card-hover cursor-pointer overflow-hidden rounded-2xl p-2 sm:rounded-3xl sm:p-3.5"
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#F8FAFC]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F8FAFC] sm:rounded-2xl">
                   {isDataUrl ? (
                     <img
                       src={currentSrc}
                       alt={client.companyName}
                       loading="lazy"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
                     <Image
@@ -122,8 +152,8 @@ export default function ClientGallery() {
                       alt={client.companyName}
                       fill
                       loading="lazy"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover"
+                      sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   )}
 
@@ -133,36 +163,32 @@ export default function ClientGallery() {
                       <button
                         type="button"
                         aria-label={`Previous ${client.companyName} photo`}
-                        onClick={() => stepSlide(client.id, photos.length, -1)}
-                        className="absolute top-1/2 left-2.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#071324] shadow-md transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+                        onClick={(e) =>
+                          stepSlide(e, client.id, photos.length, -1)
+                        }
+                        className="absolute top-1/2 left-1.5 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#071324] shadow-md transition-opacity sm:left-2.5 sm:h-8 sm:w-8 sm:opacity-0 sm:group-hover:opacity-100"
                       >
-                        <ChevronLeft className="h-4 w-4" />
+                        <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </button>
 
                       <button
                         type="button"
                         aria-label={`Next ${client.companyName} photo`}
-                        onClick={() => stepSlide(client.id, photos.length, 1)}
-                        className="absolute top-1/2 right-2.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#071324] shadow-md transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+                        onClick={(e) =>
+                          stepSlide(e, client.id, photos.length, 1)
+                        }
+                        className="absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#071324] shadow-md transition-opacity sm:right-2.5 sm:h-8 sm:w-8 sm:opacity-0 sm:group-hover:opacity-100"
                       >
-                        <ChevronRight className="h-4 w-4" />
+                        <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </button>
 
-                      <div className="absolute inset-x-0 bottom-2.5 flex justify-center gap-1.5">
+                      <div className="absolute inset-x-0 bottom-1.5 flex justify-center gap-1 sm:bottom-2.5 sm:gap-1.5">
                         {photos.map((_, dotIdx) => (
-                          <button
+                          <span
                             key={dotIdx}
-                            type="button"
-                            aria-label={`View photo ${dotIdx + 1}`}
-                            onClick={() =>
-                              setSlideIndexes((prev) => ({
-                                ...prev,
-                                [client.id]: dotIdx,
-                              }))
-                            }
-                            className={`h-1.5 cursor-pointer rounded-full transition-all ${
+                            className={`h-1.5 rounded-full transition-all ${
                               dotIdx === activeIndex
-                                ? "w-4 bg-white"
+                                ? "w-3.5 bg-white sm:w-4"
                                 : "w-1.5 bg-white/55"
                             }`}
                           />
@@ -172,25 +198,98 @@ export default function ClientGallery() {
                   )}
                 </div>
 
-                {/* Metadata cleanly below photo (never obscuring image) */}
-                <div className="px-2 pt-4 pb-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-[#0066FF]">
-                      {client.category}
-                    </span>
-                    <span className="text-[11px] font-medium text-[#071324]/55">
-                      {client.productGiven}
-                    </span>
-                  </div>
-                  <h3 className="mt-1.5 text-lg font-extrabold tracking-tight text-[#071324]">
+                {/* Compact Mobile Card Typography Below Photo */}
+                <div className="px-1 pt-2.5 pb-1 sm:px-2 sm:pt-3.5 sm:pb-1.5">
+                  <p className="truncate font-mono text-[10px] font-semibold text-[#0066FF] sm:text-xs">
+                    {client.category}
+                  </p>
+                  <h3 className="mt-0.5 line-clamp-1 text-sm leading-snug font-bold text-[#071324] sm:mt-1 sm:text-lg">
                     {client.companyName}
                   </h3>
+                  <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 sm:text-xs">
+                    {client.productGiven}
+                  </p>
                 </div>
               </article>
             );
           })}
         </div>
       </div>
+
+      {/* Clean Mobile-Friendly Lightbox Modal */}
+      {lightboxClient && (
+        <div
+          onClick={() => setLightboxClient(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071324]/75 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-3.5 shadow-2xl sm:p-5"
+          >
+            <button
+              type="button"
+              aria-label="Close photo"
+              onClick={() => setLightboxClient(null)}
+              className="absolute top-5 right-5 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-[#071324] shadow-md hover:bg-[#F8FAFC]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#F8FAFC]">
+              <img
+                src={lightboxPhotos[lightboxIndex] || lightboxClient.image}
+                alt={lightboxClient.companyName}
+                className="h-full w-full object-cover"
+              />
+
+              {lightboxPhotos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous photo"
+                    onClick={() =>
+                      setLightboxIndex(
+                        (i) =>
+                          (i - 1 + lightboxPhotos.length) %
+                          lightboxPhotos.length
+                      )
+                    }
+                    className="absolute top-1/2 left-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#071324] shadow-md"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next photo"
+                    onClick={() =>
+                      setLightboxIndex(
+                        (i) => (i + 1) % lightboxPhotos.length
+                      )
+                    }
+                    className="absolute top-1/2 right-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#071324] shadow-md"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="px-2 pt-4 pb-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-xs font-semibold text-[#0066FF]">
+                  {lightboxClient.category}
+                </span>
+                <span className="rounded-full bg-[#F4F7FB] px-3 py-1 text-xs font-semibold text-[#071324]/75">
+                  {lightboxClient.productGiven}
+                </span>
+              </div>
+              <h3 className="mt-1.5 text-xl font-extrabold text-[#071324]">
+                {lightboxClient.companyName}
+              </h3>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

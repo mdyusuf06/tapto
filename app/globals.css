@@ -97,3 +97,12 @@ body {
 .tapto-pulse-ring {
   animation: tapto-nfc-pulse 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

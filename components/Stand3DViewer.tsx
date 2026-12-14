@@ -362,12 +362,18 @@ export default function Stand3DViewer({
     setTransitionNonce((n) => n + 1);
   };
 
+  const MOBILE_SHORT_LABELS: Record<StandModeId, string> = {
+    "google-review": "Google Review",
+    payment: "Payment Stand",
+    dual: "Tapto Duo",
+  };
+
   const fallbackUI = (
-    <div className="flex h-[340px] w-full flex-col items-center justify-center sm:h-[440px] md:h-[520px]">
+    <div className="flex h-[290px] w-full flex-col items-center justify-center sm:h-[420px] md:h-[500px]">
       <img
         src={currentStand.cardImage}
         alt={currentStand.name}
-        className="h-72 w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)]"
+        className="h-60 w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] sm:h-72"
       />
     </div>
   );
@@ -375,22 +381,22 @@ export default function Stand3DViewer({
   return (
     <div ref={containerRef} className="flex w-full flex-col items-center">
       {/* 3D Canvas Viewport with Concentric NFC Pulse Rings Behind */}
-      <div className="relative flex h-[340px] w-full max-w-[560px] items-center justify-center sm:h-[440px] md:h-[520px]">
+      <div className="relative flex h-[290px] w-full max-w-[560px] items-center justify-center sm:h-[420px] md:h-[500px]">
         {/* 3 Concentric Expanding NFC Pulse Rings behind the 3D stand */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
         >
           <span
-            className="tapto-pulse-ring absolute h-52 w-52 rounded-full border-2 border-[#0066FF]/15 sm:h-72 sm:w-72"
+            className="tapto-pulse-ring absolute h-44 w-44 rounded-full border-2 border-[#0066FF]/15 sm:h-72 sm:w-72"
             style={{ animationDelay: "0s" }}
           />
           <span
-            className="tapto-pulse-ring absolute h-52 w-52 rounded-full border-2 border-[#0066FF]/15 sm:h-72 sm:w-72"
+            className="tapto-pulse-ring absolute h-44 w-44 rounded-full border-2 border-[#0066FF]/15 sm:h-72 sm:w-72"
             style={{ animationDelay: "1.2s" }}
           />
           <span
-            className="tapto-pulse-ring absolute h-52 w-52 rounded-full border-2 border-[#0066FF]/15 sm:h-72 sm:w-72"
+            className="tapto-pulse-ring absolute h-44 w-44 rounded-full border-2 border-[#0066FF]/15 sm:h-72 sm:w-72"
             style={{ animationDelay: "2.4s" }}
           />
         </div>
@@ -465,10 +471,10 @@ export default function Stand3DViewer({
         </div>
       </div>
 
-      {/* Controls Row Below Stand: Touch-Friendly Switcher + Camera Angle Bar */}
-      <div className="relative z-20 mt-2 flex w-full flex-col items-center gap-3 pb-2">
-        {/* 3-Stand Switcher Pills */}
-        <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-3xl border border-[#E2E8F0] bg-white p-1.5 shadow-sm sm:rounded-full">
+      {/* Controls Row Below Stand: Single-Row Segmented Switcher + Camera Angles */}
+      <div className="relative z-20 mt-1 flex w-full flex-col items-center pb-1">
+        {/* Single-Row Segmented Pill Bar */}
+        <div className="grid w-full max-w-[440px] grid-cols-3 rounded-full border border-slate-200/80 bg-white p-1 text-[11px] font-semibold shadow-sm sm:text-sm">
           {FLAGSHIP_STANDS.map((stand) => {
             const isSelected = stand.id === currentStand.id;
             return (
@@ -476,24 +482,26 @@ export default function Stand3DViewer({
                 key={stand.id}
                 type="button"
                 onClick={() => onModeChange(stand.id)}
-                className={`min-h-[44px] cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`flex min-h-[38px] cursor-pointer items-center justify-center truncate rounded-full px-2 py-1.5 transition-colors sm:min-h-[42px] sm:px-3 ${
                   isSelected
                     ? "bg-[#0066FF] text-white"
-                    : "text-[#071324]/75 hover:bg-[#F8FAFC] hover:text-[#071324]"
+                    : "text-[#071324]/75 hover:text-[#071324]"
                 }`}
               >
-                {stand.shortName}
+                <span className="truncate">
+                  {MOBILE_SHORT_LABELS[stand.id]}
+                </span>
               </button>
             );
           })}
         </div>
 
-        {/* 3 Clean Camera Preset Buttons */}
-        <div className="inline-flex flex-wrap items-center justify-center gap-2">
+        {/* 3 Compact Angle Pills in Single Row */}
+        <div className="mt-2.5 flex justify-center gap-2 text-xs">
           {(
             [
               { id: "front", label: "Front" },
-              { id: "side", label: "Side Angle" },
+              { id: "side", label: "Side" },
               { id: "back", label: "Back" },
             ] as { id: StandViewPreset; label: string }[]
           ).map((preset) => {
@@ -503,7 +511,7 @@ export default function Stand3DViewer({
                 key={preset.id}
                 type="button"
                 onClick={() => handlePresetClick(preset.id)}
-                className={`min-h-[44px] cursor-pointer rounded-full border px-4 py-2 font-mono text-xs font-semibold transition-colors sm:min-h-[36px] sm:py-1.5 ${
+                className={`cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors ${
                   active
                     ? "border-[#071324] bg-[#071324] text-white"
                     : "border-[#E2E8F0] bg-white text-[#071324]/75 hover:border-[#CBD5E1] hover:text-[#071324]"

@@ -4,6 +4,7 @@ import { ClientDeployment, DEFAULT_CLIENTS } from "@/lib/tapto-data";
 import { isSupabaseConfigured, supabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const STORAGE_BUCKET = "client-stands";
 const PUBLIC_URL_MARKER = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
@@ -133,61 +134,57 @@ async function fetchOrderedRows(): Promise<ClientInstallationRow[]> {
   return (data ?? []) as ClientInstallationRow[];
 }
 
-async function seedDefaultsIfEmpty(): Promise<ClientInstallationRow[]> {
-  const rows = await fetchOrderedRows();
-  if (rows.length > 0) return rows;
-
-  const baseTime = Date.now() - 60_000;
-  const seedRows = DEFAULT_CLIENTS.map((client, idx) => ({
-    id: crypto.randomUUID(),
-    client_name: client.companyName,
-    category: client.category,
-    product_type: client.productGiven,
-    image_url: client.image,
-    created_at: new Date(baseTime - idx * 1000).toISOString(),
-  }));
-
-  const { error } = await supabaseAdmin
-    .from("client_installations")
-    .insert(seedRows);
-
-  if (error) {
-    throw new Error(`Supabase seed failed: ${error.message}`);
-  }
-
-  return fetchOrderedRows();
+function noStoreJson(body: unknown, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 export async function GET() {
   if (!isSupabaseConfigured) {
-    return NextResponse.json(
-      { clients: DEFAULT_CLIENTS, source: "fallback-no-env" },
-      { status: 200 }
+    return noStoreJson(
+      {
+        error:
+          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
+      },
+      500
     );
   }
 
   try {
-    const rows = await seedDefaultsIfEmpty();
+    const rows = await fetchOrderedRows();
+    if (rows.length === 0) {
+      return noStoreJson({
+        clients: DEFAULT_CLIENTS,
+        dbCount: 0,
+        source: "defaults-empty-db",
+      });
+    }
     const clients = groupRowsToClients(rows);
-    return NextResponse.json({ clients, source: "supabase" });
+    return noStoreJson({
+      clients,
+      dbCount: rows.length,
+      source: "supabase",
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Database error";
-    return NextResponse.json(
-      { error: message, clients: DEFAULT_CLIENTS, source: "fallback-error" },
-      { status: 500 }
-    );
+    return noStoreJson({ error: message }, 500);
   }
 }
 
 export async function POST(request: NextRequest) {
   if (!isAuthorized(request)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return noStoreJson({ error: "Unauthorized" }, 401);
   }
 
   if (!isSupabaseConfigured) {
-    return NextResponse.json(
-      { error: "Supabase environment variables are not configured." },
-      { status: 500 }
+    return noStoreJson(
+      {
+        error:
+          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
+      },
+      500
     );
   }
 
@@ -224,9 +221,9 @@ export async function POST(request: NextRequest) {
             : [];
 
       if (!companyName || !category || !productGiven || files.length === 0) {
-        return NextResponse.json(
+        return noStoreJson(
           { error: "All fields and at least one image file are required." },
-          { status: 400 }
+          400
         );
       }
 
@@ -243,6 +240,7 @@ export async function POST(request: NextRequest) {
       );
     } else {
       const body = (await request.json()) as {
+        action?: string;
         companyName?: string;
         clientName?: string;
         category?: ClientDeployment["category"];
@@ -251,6 +249,48 @@ export async function POST(request: NextRequest) {
         imageData?: string;
         imagesData?: string[];
       };
+
+      // One-click seed action for empty client_installations table
+      if (body.action === "seed") {
+        const existingRows = await fetchOrderedRows();
+        const existingKeys = new Set(
+          existingRows.map((r) => r.client_name.trim().toLowerCase())
+        );
+        const baseTime = Date.now() - 60_000;
+        const missingDefaults = DEFAULT_CLIENTS.filter(
+          (c) => !existingKeys.has(c.companyName.trim().toLowerCase())
+        );
+
+        if (missingDefaults.length > 0) {
+          const seedRows = missingDefaults.map((client, idx) => ({
+            id: crypto.randomUUID(),
+            client_name: client.companyName,
+            category: client.category,
+            product_type: client.productGiven,
+            image_url: client.image,
+            created_at: new Date(baseTime - idx * 1000).toISOString(),
+          }));
+
+          const { error: seedErr } = await supabaseAdmin
+            .from("client_installations")
+            .insert(seedRows);
+
+          if (seedErr) {
+            throw new Error(`Supabase seed failed: ${seedErr.message}`);
+          }
+        }
+
+        const updatedRows = await fetchOrderedRows();
+        const clients = groupRowsToClients(updatedRows);
+        return noStoreJson(
+          {
+            clients,
+            dbCount: updatedRows.length,
+            persisted: "supabase",
+          },
+          201
+        );
+      }
 
       companyName = (body.companyName ?? body.clientName)?.trim();
       category = body.category;
@@ -264,9 +304,9 @@ export async function POST(request: NextRequest) {
             : [];
 
       if (!companyName || !category || !productGiven || rawImages.length === 0) {
-        return NextResponse.json(
+        return noStoreJson(
           { error: "All fields and at least one image are required." },
-          { status: 400 }
+          400
         );
       }
 
@@ -277,9 +317,6 @@ export async function POST(request: NextRequest) {
         )
       );
     }
-
-    // Ensure defaults are seeded first if DB was empty, so new upload appears above them
-    await seedDefaultsIfEmpty();
 
     const nowMs = Date.now();
     const rowsToInsert = uploadedUrls.map((url, idx) => ({
@@ -302,139 +339,247 @@ export async function POST(request: NextRequest) {
     const updatedRows = await fetchOrderedRows();
     const clients = groupRowsToClients(updatedRows);
 
-    return NextResponse.json(
+    return noStoreJson(
       {
         client: clients[0],
         clients,
+        dbCount: updatedRows.length,
         persisted: "supabase",
       },
-      { status: 201 }
+      201
     );
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to process upload.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return noStoreJson({ error: message }, 500);
   }
 }
 
-export async function PUT(request: NextRequest) {
+export async function PATCH(request: NextRequest) {
   if (!isAuthorized(request)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return noStoreJson({ error: "Unauthorized" }, 401);
   }
 
   if (!isSupabaseConfigured) {
-    return NextResponse.json(
-      { error: "Supabase environment variables are not configured." },
-      { status: 500 }
+    return noStoreJson(
+      {
+        error:
+          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
+      },
+      500
     );
   }
 
   try {
-    const body = (await request.json()) as { clients?: ClientDeployment[] };
-    if (!Array.isArray(body.clients)) {
-      return NextResponse.json(
-        { error: "Invalid clients array." },
-        { status: 400 }
+    const body = (await request.json()) as {
+      id?: string;
+      originalName?: string;
+      companyName?: string;
+      clientName?: string;
+      category?: ClientDeployment["category"];
+      productGiven?: string;
+      productType?: string;
+      image?: string;
+      images?: string[];
+    };
+
+    const id = body.id;
+    const companyName = (body.companyName ?? body.clientName)?.trim();
+    const category = body.category;
+    const productGiven = (body.productGiven ?? body.productType)?.trim();
+
+    if (!id || !companyName || !category || !productGiven) {
+      return noStoreJson(
+        { error: "id, clientName, category, and productType are required." },
+        400
       );
-    }
-
-    const stamp = Date.now();
-    const normalizedRows: ClientInstallationRow[] = [];
-    let timeCursor = Date.now();
-
-    for (const client of body.clients) {
-      const slug = slugify(client.companyName);
-      const list =
-        Array.isArray(client.images) && client.images.length > 0
-          ? client.images
-          : [client.image];
-
-      const resolvedUrls = await Promise.all(
-        list.map((src, idx) =>
-          src.startsWith("data:image/")
-            ? uploadImageToSupabase(src, `${slug}-${stamp}-${idx + 1}`)
-            : Promise.resolve(src)
-        )
-      );
-
-      for (const url of resolvedUrls) {
-        normalizedRows.push({
-          id: crypto.randomUUID(),
-          client_name: client.companyName.trim(),
-          category: client.category,
-          product_type: client.productGiven.trim(),
-          image_url: url,
-          created_at: new Date(timeCursor).toISOString(),
-        });
-        timeCursor -= 50;
-      }
     }
 
     const existingRows = await fetchOrderedRows();
-    const existingIds = existingRows.map((r) => r.id);
+    const anchorRow = existingRows.find((r) => r.id === id);
 
-    // Clean up any orphaned Storage objects no longer referenced
-    const nextUrlSet = new Set(normalizedRows.map((r) => r.image_url));
-    const removedStoragePaths = existingRows
-      .filter((r) => !nextUrlSet.has(r.image_url))
+    if (!anchorRow) {
+      return noStoreJson(
+        {
+          error:
+            "Client row not found in Supabase. Click 'Seed Default Clients' first if the table was empty.",
+        },
+        404
+      );
+    }
+
+    const matchNameKey = (body.originalName || anchorRow.client_name)
+      .trim()
+      .toLowerCase();
+    const brandRows = existingRows.filter(
+      (r) => r.client_name.trim().toLowerCase() === matchNameKey
+    );
+
+    const inputImages =
+      Array.isArray(body.images) && body.images.length > 0
+        ? body.images
+        : body.image
+          ? [body.image]
+          : brandRows.map((r) => r.image_url);
+
+    const slug = slugify(companyName);
+    const stamp = Date.now();
+    const resolvedUrls = await Promise.all(
+      inputImages.map((src, idx) =>
+        src.startsWith("data:image/")
+          ? uploadImageToSupabase(src, `${slug}-${stamp}-${idx + 1}`)
+          : Promise.resolve(src)
+      )
+    );
+
+    // Clean up any removed Supabase Storage objects belonging only to this brand
+    const nextSet = new Set(resolvedUrls);
+    const removedPaths = brandRows
+      .filter((r) => !nextSet.has(r.image_url))
       .map((r) => extractStorageObjectPath(r.image_url))
       .filter((p): p is string => Boolean(p));
 
-    if (removedStoragePaths.length > 0) {
-      await supabaseAdmin.storage
-        .from(STORAGE_BUCKET)
-        .remove(removedStoragePaths);
+    if (removedPaths.length > 0) {
+      await supabaseAdmin.storage.from(STORAGE_BUCKET).remove(removedPaths);
     }
 
-    if (existingIds.length > 0) {
-      const { error: deleteErr } = await supabaseAdmin
+    // Fast direct row update when photo count stays 1-to-1
+    if (brandRows.length === 1 && resolvedUrls.length === 1) {
+      const { error: updateErr } = await supabaseAdmin
+        .from("client_installations")
+        .update({
+          client_name: companyName,
+          category,
+          product_type: productGiven,
+          image_url: resolvedUrls[0],
+        })
+        .eq("id", brandRows[0].id);
+
+      if (updateErr) {
+        throw new Error(`Supabase update failed: ${updateErr.message}`);
+      }
+    } else {
+      // Multi-photo brand update: preserve brand's top timestamp order
+      const topTimestamp = new Date(brandRows[0].created_at).getTime();
+      const brandIds = brandRows.map((r) => r.id);
+
+      const { error: delErr } = await supabaseAdmin
         .from("client_installations")
         .delete()
-        .in("id", existingIds);
-      if (deleteErr) {
-        throw new Error(`Failed to update table: ${deleteErr.message}`);
+        .in("id", brandIds);
+      if (delErr) {
+        throw new Error(`Supabase update failed: ${delErr.message}`);
       }
-    }
 
-    if (normalizedRows.length > 0) {
-      const { error: insertErr } = await supabaseAdmin
+      const replacementRows = resolvedUrls.map((url, idx) => ({
+        id: idx === 0 ? brandRows[0].id : crypto.randomUUID(),
+        client_name: companyName,
+        category,
+        product_type: productGiven,
+        image_url: url,
+        created_at: new Date(topTimestamp - idx * 10).toISOString(),
+      }));
+
+      const { error: insErr } = await supabaseAdmin
         .from("client_installations")
-        .insert(normalizedRows);
-      if (insertErr) {
-        throw new Error(`Failed to save updated rows: ${insertErr.message}`);
+        .insert(replacementRows);
+      if (insErr) {
+        throw new Error(`Supabase insert failed: ${insErr.message}`);
       }
     }
 
     const updatedRows = await fetchOrderedRows();
     const clients = groupRowsToClients(updatedRows);
 
-    return NextResponse.json({
+    return noStoreJson({
       clients,
+      dbCount: updatedRows.length,
       persisted: "supabase",
     });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to update clients.";
-    return NextResponse.json({ error: message }, { status: 500 });
+      err instanceof Error ? err.message : "Failed to update client.";
+    return noStoreJson({ error: message }, 500);
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  if (!isAuthorized(request)) {
+    return noStoreJson({ error: "Unauthorized" }, 401);
+  }
+
+  if (!isSupabaseConfigured) {
+    return noStoreJson(
+      {
+        error:
+          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
+      },
+      500
+    );
+  }
+
+  try {
+    const body = (await request.json()) as { clients?: ClientDeployment[] };
+    if (!Array.isArray(body.clients)) {
+      return noStoreJson({ error: "Invalid clients array." }, 400);
+    }
+
+    const existingRows = await fetchOrderedRows();
+    let timeCursor = Date.now();
+
+    // Update created_at timestamps directly per existing row so order persists safely
+    for (const client of body.clients) {
+      const key = client.companyName.trim().toLowerCase();
+      const matchingRows = existingRows.filter(
+        (r) => r.client_name.trim().toLowerCase() === key
+      );
+
+      for (const row of matchingRows) {
+        const { error: updErr } = await supabaseAdmin
+          .from("client_installations")
+          .update({ created_at: new Date(timeCursor).toISOString() })
+          .eq("id", row.id);
+        if (updErr) {
+          throw new Error(`Supabase reorder failed: ${updErr.message}`);
+        }
+        timeCursor -= 100;
+      }
+    }
+
+    const updatedRows = await fetchOrderedRows();
+    const clients = groupRowsToClients(updatedRows);
+
+    return noStoreJson({
+      clients,
+      dbCount: updatedRows.length,
+      persisted: "supabase",
+    });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to reorder clients.";
+    return noStoreJson({ error: message }, 500);
   }
 }
 
 export async function DELETE(request: NextRequest) {
   if (!isAuthorized(request)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return noStoreJson({ error: "Unauthorized" }, 401);
   }
 
   if (!isSupabaseConfigured) {
-    return NextResponse.json(
-      { error: "Supabase environment variables are not configured." },
-      { status: 500 }
+    return noStoreJson(
+      {
+        error:
+          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
+      },
+      500
     );
   }
 
   try {
     const id = request.nextUrl.searchParams.get("id");
     if (!id) {
-      return NextResponse.json({ error: "Missing client id." }, { status: 400 });
+      return noStoreJson({ error: "Missing client id." }, 400);
     }
 
     const existingRows = await fetchOrderedRows();
@@ -442,7 +587,11 @@ export async function DELETE(request: NextRequest) {
 
     if (!targetRow) {
       const clients = groupRowsToClients(existingRows);
-      return NextResponse.json({ clients, persisted: "supabase" });
+      return noStoreJson({
+        clients,
+        dbCount: existingRows.length,
+        persisted: "supabase",
+      });
     }
 
     const targetKey = targetRow.client_name.trim().toLowerCase();
@@ -471,13 +620,14 @@ export async function DELETE(request: NextRequest) {
     const remainingRows = await fetchOrderedRows();
     const clients = groupRowsToClients(remainingRows);
 
-    return NextResponse.json({
+    return noStoreJson({
       clients,
+      dbCount: remainingRows.length,
       persisted: "supabase",
     });
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to delete client.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return noStoreJson({ error: message }, 500);
   }
 }

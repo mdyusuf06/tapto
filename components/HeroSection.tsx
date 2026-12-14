@@ -13,7 +13,7 @@ import {
 const Stand3DViewer = dynamic(() => import("@/components/Stand3DViewer"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[340px] w-full items-center justify-center sm:h-[440px] md:h-[520px]">
+    <div className="flex h-[290px] w-full items-center justify-center sm:h-[420px] md:h-[500px]">
       <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0066FF]/25 border-t-[#0066FF]" />
     </div>
   ),
@@ -83,10 +83,10 @@ export default function HeroSection({
   return (
     <section
       id="top"
-      className="mx-auto w-full max-w-[1320px] px-4 pt-5 pb-12 sm:px-6 lg:px-8"
+      className="mx-auto w-full max-w-[1320px] px-3 pt-3 pb-8 sm:px-6 sm:pt-5 sm:pb-12 lg:px-8"
     >
       {/* Editorial Pale Sky-Blue Rounded Hero Container */}
-      <div className="relative overflow-hidden rounded-[36px] border border-[#E2E8F0] bg-[#DCE8F8] px-4 pt-7 pb-8 sm:px-8 sm:pt-12 sm:pb-12 lg:px-10">
+      <div className="relative overflow-hidden rounded-[28px] border border-[#E2E8F0] bg-[#DCE8F8] px-4 pt-4 pb-6 sm:rounded-[36px] sm:px-8 sm:pt-10 sm:pb-10 lg:px-10">
         {/* Subtle Low-Opacity Client Photo Collage Backdrop */}
         <div
           aria-hidden="true"
@@ -137,13 +137,13 @@ export default function HeroSection({
           </span>
         </div>
 
-        {/* Mobile Header (Top of Stack on < lg screens) */}
-        <div className="relative z-10 mb-3 flex flex-col items-center text-center lg:hidden">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#0066FF] uppercase shadow-xs">
+        {/* Mobile Header (Compact Above-the-Fold Stack on < lg) */}
+        <div className="relative z-10 mb-1 flex flex-col items-center text-center lg:hidden">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#0066FF] uppercase shadow-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-[#0066FF]" />
             Bengaluru Smart NFC Hardware
           </span>
-          <h1 className="mt-3 text-2xl leading-tight font-extrabold tracking-[-0.02em] text-[#071324] sm:text-3xl">
+          <h1 className="mt-2.5 text-2xl leading-[1.15] font-extrabold tracking-[-0.02em] text-[#071324] sm:text-4xl">
             Smart NFC &amp; QR Stands Built for Modern Counters.
           </h1>
         </div>
@@ -195,29 +195,23 @@ export default function HeroSection({
           </div>
         </div>
 
-        {/* Mobile Compact 2-Column Cards Below 3D Controls */}
-        <div className="relative z-10 mt-4 grid grid-cols-2 gap-3 lg:hidden">
-          <div className="swiss-card rounded-2xl p-3.5 transition-all duration-300 hover:border-[#0066FF]/40">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF4FC] text-[#0066FF]">
-              <Wifi className="h-4 w-4 rotate-90" />
-            </div>
-            <h2 className="mt-2.5 text-xs font-bold text-[#071324] sm:text-sm">
-              <AnimatedCounter target={500} suffix="+" /> Stands Delivered
+        {/* Mobile Compact 2-Column Milestone Strip */}
+        <div className="relative z-10 mt-4 grid grid-cols-2 gap-2.5 lg:hidden">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5">
+            <h2 className="text-sm font-extrabold text-[#071324]">
+              <AnimatedCounter target={500} suffix="+" /> Stands
             </h2>
             <p className="mt-1 text-[11px] leading-snug text-[#071324]/70">
-              <AnimatedCounter target={200} suffix="+" /> locations • Oct 2026
+              <AnimatedCounter target={200} suffix="+" /> locations since Oct 2026
             </p>
           </div>
 
-          <div className="swiss-card rounded-2xl p-3.5 transition-all duration-300 hover:border-[#0066FF]/40">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF4FC] text-[#0066FF]">
-              <Layers className="h-4 w-4" />
-            </div>
-            <h2 className="mt-2.5 text-xs font-bold text-[#071324] sm:text-sm">
-              Tap &amp; Scan in <AnimatedCounter target={0.2} decimals={1} suffix="s" />
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5">
+            <h2 className="text-sm font-extrabold text-[#071324]">
+              <AnimatedCounter target={0.2} decimals={1} suffix="s" /> Tap &amp; Scan
             </h2>
             <p className="mt-1 text-[11px] leading-snug text-[#071324]/70">
-              6×4&quot; NFC • Custom Sizes
+              iOS &amp; Android • Zero apps
             </p>
           </div>
         </div>

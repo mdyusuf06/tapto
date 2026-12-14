@@ -91,8 +91,11 @@ export default function AdminPage() {
   const [authLoading, setAuthLoading] = useState(false);
 
   const [clients, setClients] = useState<ClientDeployment[]>(DEFAULT_CLIENTS);
+  const [dbCount, setDbCount] = useState<number | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSeeding, setIsSeeding] = useState(false);
 
   // Upload Form State (Multi-image for same brand)
   const [companyName, setCompanyName] = useState("");
@@ -110,6 +113,7 @@ export default function AdminPage() {
 
   // Inline Edit State (supports editing text + multiple photos for existing brand)
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editOriginalName, setEditOriginalName] = useState("");
   const [editName, setEditName] = useState("");
   const [editCategory, setEditCategory] = useState<
     ClientDeployment["category"]
@@ -122,16 +126,24 @@ export default function AdminPage() {
       const res = await fetch("/api/clients", { cache: "no-store" });
       const data = (await res.json()) as {
         clients?: ClientDeployment[];
+        dbCount?: number;
         error?: string;
       };
+      if (!res.ok) {
+        setErrorBanner(
+          data.error || `Supabase API returned HTTP ${res.status}.`
+        );
+        return;
+      }
+      setErrorBanner(null);
       if (Array.isArray(data.clients)) {
         setClients(data.clients);
       }
-      if (!res.ok && data.error) {
-        setStatusMessage(`Database notice: ${data.error}`);
+      if (typeof data.dbCount === "number") {
+        setDbCount(data.dbCount);
       }
     } catch {
-      setStatusMessage("Unable to reach /api/clients.");
+      setErrorBanner("Unable to reach /api/clients.");
     }
   }, []);
 
@@ -321,25 +333,60 @@ export default function AdminPage() {
 
       const data = (await res.json()) as {
         clients?: ClientDeployment[];
+        dbCount?: number;
         error?: string;
       };
 
       if (res.ok && Array.isArray(data.clients)) {
+        setErrorBanner(null);
         setClients(data.clients);
+        if (typeof data.dbCount === "number") setDbCount(data.dbCount);
         setCompanyName("");
         setQueuedPhotos([]);
         setStatusMessage(
           `Uploaded ${imagesData.length} photo(s) to Supabase Storage & Postgres.`
         );
       } else {
-        setStatusMessage(
+        setErrorBanner(
           data.error || "Failed to save deployment to Supabase."
         );
       }
     } catch {
-      setStatusMessage("Network error while uploading to Supabase.");
+      setErrorBanner("Network error while uploading to Supabase.");
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleSeedDefaults = async () => {
+    if (!savedPasscode) return;
+    setIsSeeding(true);
+    setErrorBanner(null);
+    try {
+      const res = await fetch("/api/clients", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-passcode": savedPasscode,
+        },
+        body: JSON.stringify({ action: "seed" }),
+      });
+      const data = (await res.json()) as {
+        clients?: ClientDeployment[];
+        dbCount?: number;
+        error?: string;
+      };
+      if (res.ok && Array.isArray(data.clients)) {
+        setClients(data.clients);
+        if (typeof data.dbCount === "number") setDbCount(data.dbCount);
+        setStatusMessage("Seeded default Bengaluru clients into Supabase.");
+      } else {
+        setErrorBanner(data.error || "Failed to seed default clients.");
+      }
+    } catch {
+      setErrorBanner("Network error while seeding default clients.");
+    } finally {
+      setIsSeeding(false);
     }
   };
 
@@ -357,16 +404,19 @@ export default function AdminPage() {
       });
       const data = (await res.json()) as {
         clients?: ClientDeployment[];
+        dbCount?: number;
         error?: string;
       };
       if (res.ok && Array.isArray(data.clients)) {
+        setErrorBanner(null);
         setClients(data.clients);
-        setStatusMessage("Saved changes to Supabase.");
+        if (typeof data.dbCount === "number") setDbCount(data.dbCount);
+        setStatusMessage("Saved order to Supabase.");
       } else {
-        setStatusMessage(data.error || "Failed to sync changes to Supabase.");
+        setErrorBanner(data.error || "Failed to sync order to Supabase.");
       }
     } catch {
-      setStatusMessage("Network error while saving changes.");
+      setErrorBanner("Network error while saving order.");
     }
   };
 
@@ -388,21 +438,25 @@ export default function AdminPage() {
       });
       const data = (await res.json()) as {
         clients?: ClientDeployment[];
+        dbCount?: number;
         error?: string;
       };
       if (res.ok && Array.isArray(data.clients)) {
+        setErrorBanner(null);
         setClients(data.clients);
+        if (typeof data.dbCount === "number") setDbCount(data.dbCount);
         setStatusMessage("Deleted from Supabase Storage & Postgres.");
       } else {
-        setStatusMessage(data.error || "Failed to delete client.");
+        setErrorBanner(data.error || "Failed to delete client.");
       }
     } catch {
-      setStatusMessage("Network error while deleting client.");
+      setErrorBanner("Network error while deleting client.");
     }
   };
 
   const startEdit = (client: ClientDeployment) => {
     setEditingId(client.id);
+    setEditOriginalName(client.companyName);
     setEditName(client.companyName);
     setEditCategory(client.category);
     setEditProduct(client.productGiven);
@@ -467,21 +521,40 @@ export default function AdminPage() {
   };
 
   const saveEdit = async (id: string) => {
-    const cleanImages = editImages.length > 0 ? editImages : undefined;
-    const updated = clients.map((c) =>
-      c.id === id
-        ? {
-            ...c,
-            companyName: editName.trim() || c.companyName,
-            category: editCategory,
-            productGiven: editProduct.trim() || c.productGiven,
-            image: cleanImages ? cleanImages[0] : c.image,
-            images: cleanImages ?? c.images,
-          }
-        : c
-    );
-    setEditingId(null);
-    await syncListUpdate(updated);
+    if (!savedPasscode) return;
+    setErrorBanner(null);
+    try {
+      const res = await fetch("/api/clients", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-passcode": savedPasscode,
+        },
+        body: JSON.stringify({
+          id,
+          originalName: editOriginalName,
+          companyName: editName.trim() || editOriginalName,
+          category: editCategory,
+          productGiven: editProduct.trim(),
+          images: editImages,
+        }),
+      });
+      const data = (await res.json()) as {
+        clients?: ClientDeployment[];
+        dbCount?: number;
+        error?: string;
+      };
+      if (res.ok && Array.isArray(data.clients)) {
+        setClients(data.clients);
+        if (typeof data.dbCount === "number") setDbCount(data.dbCount);
+        setEditingId(null);
+        setStatusMessage("Updated client in Supabase.");
+      } else {
+        setErrorBanner(data.error || "Failed to update client in Supabase.");
+      }
+    } catch {
+      setErrorBanner("Network error while updating client.");
+    }
   };
 
   // Passcode Gate Screen
@@ -809,6 +882,28 @@ export default function AdminPage() {
         {/* Right: Live Gallery Manager (Multi-photo Edit + Crop + Reorder) */}
         <section className="lg:col-span-7">
           <div className="swiss-card rounded-3xl p-6 sm:p-7">
+            {errorBanner && (
+              <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+                {errorBanner}
+              </div>
+            )}
+
+            {dbCount === 0 && (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3">
+                <p className="text-xs font-semibold text-amber-900">
+                  Supabase table is currently empty. Seed the default Bengaluru clients so you can edit or delete them permanently.
+                </p>
+                <button
+                  type="button"
+                  disabled={isSeeding}
+                  onClick={handleSeedDefaults}
+                  className="cursor-pointer rounded-full bg-[#0066FF] px-4 py-2 text-xs font-semibold text-white disabled:opacity-60"
+                >
+                  {isSeeding ? "Seeding..." : "Seed Default Clients to Database"}
+                </button>
+              </div>
+            )}
+
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
               <div>
                 <h2 className="text-xl font-extrabold text-[#071324]">

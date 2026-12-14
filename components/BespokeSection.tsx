@@ -94,18 +94,18 @@ export default function BespokeSection({ onOrderCustom }: BespokeSectionProps) {
         </div>
 
         {/* Clean 3-Column Visual Showcase Grid (Pure Images Only) */}
-        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="mt-6 grid grid-cols-3 gap-2.5 sm:gap-6">
           {CUSTOM_GALLERY_IMAGES.map((img) => (
             <div
               key={img.src}
-              className="relative aspect-[4/3] overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-sm"
+              className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm sm:rounded-[28px]"
             >
               <Image
                 src={img.src}
                 alt={img.alt}
                 fill
                 loading="lazy"
-                sizes="(max-width: 768px) 100vw, 33vw"
+                sizes="(max-width: 768px) 33vw, 33vw"
                 className="object-cover"
               />
             </div>
