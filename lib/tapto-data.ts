@@ -64,7 +64,7 @@ export const FLAGSHIP_STANDS: FlagshipStand[] = [
       "Built-in NFC tap technology paired with a high-contrast dynamic UPI QR code. Customers simply tap their smartphone or scan once to pay instantly via Google Pay, PhonePe, Paytm, or any UPI app—zero app downloads, zero battery needed, and zero monthly fees.",
     dimensions: '6" H × 4" W • L-Bend Acrylic',
     texturePath: "/assets/stand-payment-clean.png",
-    cardImage: "/assets/stand-payment-3d.png",
+    cardImage: "/assets/payment-stand-3d.png",
     orderValue: "Tapto's Payment Stand",
   },
   {
@@ -78,27 +78,23 @@ export const FLAGSHIP_STANDS: FlagshipStand[] = [
       "Dual-action NFC and QR counter stand engineered to grow your business on two fronts at once—let guests tap or scan to leave a 5-star Google review and follow your Instagram page from a single 6×4 inch acrylic standee.",
     dimensions: '6" H × 4" W • L-Bend Acrylic',
     texturePath: "/assets/stand-dual-clean.png",
-    cardImage: "/assets/stand-duo-3d.png",
+    cardImage: "/assets/duo-stand-3d.png",
     orderValue: "Tapto Duo (Google Review + Instagram)",
   },
 ];
 
 export const CUSTOM_GALLERY_IMAGES = [
   {
-    src: "/assets/tapto-custom-play-cutout.jpg",
+    src: "/assets/custom-1.jpg",
     alt: "Custom die-cut acrylic NFC brand standee",
   },
   {
-    src: "/assets/tapto-custom-nirantaram.jpg",
+    src: "/assets/custom-2.jpg",
     alt: "Custom metallic restaurant table ordering NFC plates",
   },
   {
-    src: "/assets/tapto-custom-play-card.jpg",
+    src: "/assets/custom-3.jpg",
     alt: "Custom branded NFC smart business card",
-  },
-  {
-    src: "/assets/tapto-custom-sitara.jpg",
-    alt: "Custom clear acrylic glass NFC hospitality standees",
   },
 ] as const;
 

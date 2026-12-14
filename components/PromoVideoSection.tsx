@@ -52,8 +52,8 @@ export default function PromoVideoSection({
           ref={containerRef}
           className="flex justify-center lg:col-span-5"
         >
-          <div className="mx-auto w-full max-w-[320px] rounded-[32px] border border-[#1E293B] bg-[#071324] p-2.5 shadow-[0_24px_48px_-15px_rgba(7,19,36,0.28)] sm:max-w-[360px]">
-            <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[24px] bg-[#071324]">
+          <div className="mx-auto w-full max-w-[320px] overflow-hidden rounded-[32px] border-4 border-[#071324] bg-[#071324] shadow-2xl sm:max-w-[360px]">
+            <div className="relative aspect-[9/16] w-full overflow-hidden bg-[#071324]">
               <video
                 ref={videoRef}
                 src="/assets/tapto-ad.mp4"

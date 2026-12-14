@@ -30,7 +30,7 @@ export default function BespokeSection({ onOrderCustom }: BespokeSectionProps) {
               </h2>
 
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
-                Bespoke die-cut shapes, restaurant table menu cards, and transparent acrylic glass NFC cards built to any design, shape, or size.
+                Bespoke die-cut shapes, restaurant table menu stands, and transparent acrylic glass NFC cards built to any design, shape, size, or material—wood, metal, frosted glass, or cast acrylic, all NFC-enabled.
               </p>
 
               <p className="mt-4 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-white">
@@ -93,8 +93,8 @@ export default function BespokeSection({ onOrderCustom }: BespokeSectionProps) {
           </div>
         </div>
 
-        {/* Clean 4-Column Visual Showcase Grid (Pure Images Only) */}
-        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Clean 3-Column Visual Showcase Grid (Pure Images Only) */}
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
           {CUSTOM_GALLERY_IMAGES.map((img) => (
             <div
               key={img.src}
@@ -105,7 +105,7 @@ export default function BespokeSection({ onOrderCustom }: BespokeSectionProps) {
                 alt={img.alt}
                 fill
                 loading="lazy"
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover"
               />
             </div>

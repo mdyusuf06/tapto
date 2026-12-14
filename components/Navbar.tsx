@@ -6,7 +6,7 @@ import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Home", href: "#top" },
-  { label: "Our Products", href: "#stands" },
+  { label: "Our Stands", href: "#stands" },
   { label: "Custom Orders", href: "#tapto-custom" },
   { label: "Clients", href: "#client-wall" },
   { label: "About Us", href: "#about-us" },
@@ -54,7 +54,7 @@ export default function Navbar({ onOrderClick }: NavbarProps) {
           className="flex shrink-0 items-center"
         >
           <Image
-            src="/assets/tapto-logo.png"
+            src="/assets/tapto-logo.jpg"
             alt="Tapto"
             width={220}
             height={76}

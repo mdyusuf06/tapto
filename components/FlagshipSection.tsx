@@ -33,7 +33,7 @@ export default function FlagshipSection({
       </div>
 
       {/* Symmetrical 3-Column White Grid */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
         {FLAGSHIP_STANDS.map((stand) => {
           const isNew = stand.badgeVariant === "newly-launched";
           return (

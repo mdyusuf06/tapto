@@ -27,7 +27,6 @@ import {
 } from "@/lib/tapto-data";
 import ImageCropModal, { CropResult } from "@/components/ImageCropModal";
 
-const LOCAL_STORAGE_KEY = "tapto_custom_clients_v1";
 const SESSION_PASSCODE_KEY = "tapto_admin_passcode_v1";
 
 const UPLOAD_CATEGORIES = CLIENT_CATEGORIES.filter(
@@ -118,35 +117,21 @@ export default function AdminPage() {
   const [editProduct, setEditProduct] = useState("");
   const [editImages, setEditImages] = useState<string[]>([]);
 
-  const persistLocalCache = (list: ClientDeployment[]) => {
-    try {
-      window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
-    } catch {
-      // Ignore storage quota errors
-    }
-  };
-
   const fetchClients = useCallback(async () => {
     try {
       const res = await fetch("/api/clients", { cache: "no-store" });
-      if (res.ok) {
-        const data = (await res.json()) as { clients?: ClientDeployment[] };
-        if (Array.isArray(data.clients)) {
-          setClients(data.clients);
-          persistLocalCache(data.clients);
-          return;
-        }
+      const data = (await res.json()) as {
+        clients?: ClientDeployment[];
+        error?: string;
+      };
+      if (Array.isArray(data.clients)) {
+        setClients(data.clients);
+      }
+      if (!res.ok && data.error) {
+        setStatusMessage(`Database notice: ${data.error}`);
       }
     } catch {
-      // fallback below
-    }
-    try {
-      const cached = window.localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (cached) {
-        setClients(JSON.parse(cached) as ClientDeployment[]);
-      }
-    } catch {
-      // keep default
+      setStatusMessage("Unable to reach /api/clients.");
     }
   }, []);
 
@@ -309,62 +294,58 @@ export default function AdminPage() {
     const imagesData = queuedPhotos.map((p) => p.dataUrl);
 
     try {
+      const formData = new FormData();
+      formData.append("clientName", companyName.trim());
+      formData.append("category", category);
+      formData.append("productType", productGiven);
+
+      await Promise.all(
+        imagesData.map(async (dataUrl, idx) => {
+          const blobRes = await fetch(dataUrl);
+          const blob = await blobRes.blob();
+          const ext = blob.type.includes("webp") ? "webp" : "jpg";
+          if (idx === 0) {
+            formData.append("file", blob, `cover.${ext}`);
+          }
+          formData.append("files", blob, `photo-${idx + 1}.${ext}`);
+        })
+      );
+
       const res = await fetch("/api/clients", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           "x-admin-passcode": savedPasscode,
         },
-        body: JSON.stringify({
-          companyName: companyName.trim(),
-          category,
-          productGiven,
-          imagesData,
-        }),
+        body: formData,
       });
 
-      if (res.ok) {
-        const data = (await res.json()) as {
-          clients: ClientDeployment[];
-          persisted: string;
-        };
+      const data = (await res.json()) as {
+        clients?: ClientDeployment[];
+        error?: string;
+      };
+
+      if (res.ok && Array.isArray(data.clients)) {
         setClients(data.clients);
-        persistLocalCache(data.clients);
         setCompanyName("");
         setQueuedPhotos([]);
         setStatusMessage(
-          data.persisted === "file"
-            ? `Saved ${imagesData.length} photo(s) to portfolio.`
-            : "Saved to browser cache (filesystem read-only)."
+          `Uploaded ${imagesData.length} photo(s) to Supabase Storage & Postgres.`
         );
       } else {
-        setStatusMessage("Failed to save deployment. Check passcode.");
+        setStatusMessage(
+          data.error || "Failed to save deployment to Supabase."
+        );
       }
     } catch {
-      const fallbackItem: ClientDeployment = {
-        id: `local-${Date.now()}`,
-        companyName: companyName.trim(),
-        category,
-        productGiven,
-        image: imagesData[0],
-        images: imagesData,
-        createdAt: new Date().toISOString(),
-      };
-      const updated = [fallbackItem, ...clients];
-      setClients(updated);
-      persistLocalCache(updated);
-      setCompanyName("");
-      setQueuedPhotos([]);
-      setStatusMessage("Saved to browser localStorage cache.");
+      setStatusMessage("Network error while uploading to Supabase.");
     } finally {
       setIsSaving(false);
     }
   };
 
   const syncListUpdate = async (updatedList: ClientDeployment[]) => {
-    setClients(updatedList);
-    persistLocalCache(updatedList);
     if (!savedPasscode) return;
+    setClients(updatedList);
     try {
       const res = await fetch("/api/clients", {
         method: "PUT",
@@ -374,15 +355,18 @@ export default function AdminPage() {
         },
         body: JSON.stringify({ clients: updatedList }),
       });
-      if (res.ok) {
-        const data = (await res.json()) as { clients?: ClientDeployment[] };
-        if (Array.isArray(data.clients)) {
-          setClients(data.clients);
-          persistLocalCache(data.clients);
-        }
+      const data = (await res.json()) as {
+        clients?: ClientDeployment[];
+        error?: string;
+      };
+      if (res.ok && Array.isArray(data.clients)) {
+        setClients(data.clients);
+        setStatusMessage("Saved changes to Supabase.");
+      } else {
+        setStatusMessage(data.error || "Failed to sync changes to Supabase.");
       }
     } catch {
-      // local cache already updated
+      setStatusMessage("Network error while saving changes.");
     }
   };
 
@@ -396,17 +380,24 @@ export default function AdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    const updated = clients.filter((c) => c.id !== id);
-    setClients(updated);
-    persistLocalCache(updated);
     if (!savedPasscode) return;
     try {
-      await fetch(`/api/clients?id=${encodeURIComponent(id)}`, {
+      const res = await fetch(`/api/clients?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
         headers: { "x-admin-passcode": savedPasscode },
       });
+      const data = (await res.json()) as {
+        clients?: ClientDeployment[];
+        error?: string;
+      };
+      if (res.ok && Array.isArray(data.clients)) {
+        setClients(data.clients);
+        setStatusMessage("Deleted from Supabase Storage & Postgres.");
+      } else {
+        setStatusMessage(data.error || "Failed to delete client.");
+      }
     } catch {
-      // local cache already updated
+      setStatusMessage("Network error while deleting client.");
     }
   };
 

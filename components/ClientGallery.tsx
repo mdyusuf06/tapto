@@ -10,8 +10,6 @@ import {
   DEFAULT_CLIENTS,
 } from "@/lib/tapto-data";
 
-const LOCAL_STORAGE_KEY = "tapto_custom_clients_v1";
-
 export default function ClientGallery() {
   const [selectedCategory, setSelectedCategory] =
     useState<ClientCategory>("All");
@@ -24,27 +22,13 @@ export default function ClientGallery() {
     async function loadClients() {
       try {
         const res = await fetch("/api/clients", { cache: "no-store" });
-        if (res.ok) {
-          const data = (await res.json()) as { clients?: ClientDeployment[] };
-          if (active && Array.isArray(data.clients) && data.clients.length > 0) {
-            setClients(data.clients);
-            return;
-          }
+        if (!res.ok) return;
+        const data = (await res.json()) as { clients?: ClientDeployment[] };
+        if (active && Array.isArray(data.clients) && data.clients.length > 0) {
+          setClients(data.clients);
         }
       } catch {
-        // Fallback to localStorage below
-      }
-
-      try {
-        const cached = window.localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (cached && active) {
-          const parsed = JSON.parse(cached) as ClientDeployment[];
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setClients(parsed);
-          }
-        }
-      } catch {
-        // Keep DEFAULT_CLIENTS
+        // Keep DEFAULT_CLIENTS on network error
       }
     }
 

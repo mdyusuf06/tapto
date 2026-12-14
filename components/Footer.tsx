@@ -9,7 +9,7 @@ export default function Footer() {
       <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
         <div className="flex flex-col gap-2">
           <Image
-            src="/assets/tapto-logo.png"
+            src="/assets/tapto-logo.jpg"
             alt="Tapto"
             width={160}
             height={55}
@@ -25,7 +25,7 @@ export default function Footer() {
             Home
           </a>
           <a href="#stands" className="hover:text-[#0066FF]">
-            Our Products
+            Our Stands
           </a>
           <a href="#tapto-custom" className="hover:text-[#0066FF]">
             Custom Orders
