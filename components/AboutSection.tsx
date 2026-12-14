@@ -5,23 +5,23 @@ import React from "react";
 const STATS = [
   {
     value: "500+",
-    title: "Stands Sold & Delivered",
+    title: "Stands Delivered",
     subtitle: "Since October 2026",
   },
   {
     value: "200+",
-    title: "Partner Locations",
+    title: "Partner Venues",
     subtitle: "Cafes, salons & retail",
   },
   {
     value: '6" × 4"',
-    title: "Standard Footprint",
-    subtitle: "Plus any custom size/material",
+    title: "Standard + Custom",
+    subtitle: "Any size, shape or material",
   },
   {
     value: "100% NFC",
-    title: "Smart Enabled",
-    subtitle: "₹0 monthly subscription",
+    title: "₹0 Monthly Fee",
+    subtitle: "Zero apps or batteries",
   },
 ] as const;
 
@@ -29,85 +29,81 @@ export default function AboutSection() {
   return (
     <section
       id="about-us"
-      className="mx-auto w-full max-w-[1320px] scroll-mt-20 bg-white px-4 py-20 sm:px-6 md:py-28 lg:px-8"
+      className="mx-auto w-full max-w-[1320px] scroll-mt-20 bg-white px-4 py-12 sm:px-6 sm:py-20 lg:px-8"
     >
-      <div className="swiss-card grid grid-cols-1 items-center gap-10 rounded-[36px] p-8 sm:p-12 lg:grid-cols-12 lg:gap-14 lg:p-16">
-        {/* Left Column: Brand Story & Hardware Philosophy */}
+      <div className="grid grid-cols-1 items-center gap-8 rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-[0_20px_40px_-15px_rgba(7,19,36,0.06)] sm:rounded-[36px] sm:p-12 lg:grid-cols-12 lg:gap-14 lg:p-16">
+        {/* Left Column: Concise Scannable Brand Story */}
         <div className="lg:col-span-7">
-          <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#0066FF] uppercase">
-            ABOUT TAPTO • BENGALURU, INDIA
+          <p className="text-[11px] font-bold tracking-wider text-[#0066FF] uppercase">
+            ABOUT TAPTO • BENGALURU
           </p>
 
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#071324] sm:text-4xl lg:text-5xl lg:leading-[1.12]">
-            Launched in October 2026. Trusted Across 200+ Locations Today.
+          <h2 className="mt-2 text-2xl leading-tight font-extrabold tracking-tight text-[#071324] sm:text-4xl lg:text-5xl lg:leading-[1.12]">
+            Launched in October 2026. Trusted Across 200+ Locations.
           </h2>
 
-          <div className="mt-6 space-y-4 text-sm leading-relaxed text-[#071324]/75 sm:text-base">
+          <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 sm:mt-6 sm:space-y-4 sm:text-base">
             <p>
-              Founded in Bengaluru by V S Mohammed Yusuf in October 2026, Tapto set out to replace clunky checkout friction with effortless one-tap interactions. Since October 2026, we have scaled across{" "}
+              Founded in Bengaluru by V S Mohammed Yusuf in October 2026, Tapto set out to replace clunky checkout friction with effortless one-tap interactions—scaling to{" "}
               <strong className="font-semibold text-[#071324]">
-                200+ cafes, restaurants, salons, and retail locations
-              </strong>
-              , delivering{" "}
-              <strong className="font-semibold text-[#071324]">
-                500+ smart stands
+                200+ partner venues
               </strong>{" "}
-              to date backed by overwhelmingly positive client reviews.
+              and{" "}
+              <strong className="font-semibold text-[#071324]">
+                500+ stands delivered
+              </strong>{" "}
+              with strong client reviews.
             </p>
 
             <p>
-              Our flagship lineup is precision-built in a compact{" "}
+              Our flagship stands use a compact{" "}
               <strong className="font-semibold text-[#071324]">
-                6&quot; × 4&quot; L-bend standard footprint
-              </strong>{" "}
-              engineered for busy billing desks and dining tables. Need something uniquely yours? Our{" "}
+                6&quot; × 4&quot; standard L-bend footprint
+              </strong>
+              , while{" "}
               <strong className="font-semibold text-[#071324]">
                 Tapto Custom
               </strong>{" "}
-              studio builds bespoke hardware in{" "}
+              crafts bespoke hardware in{" "}
               <strong className="font-semibold text-[#071324]">
-                any size, any shape, and any material
-              </strong>{" "}
-              you envision—from transparent acrylic and frosted glass to wood, metal, or custom die-cut brand silhouettes.
-            </p>
-
-            <p>
-              Every single standard and custom piece can be{" "}
+                any size, shape, or material
+              </strong>
+              —from acrylic and frosted glass to wood, metal, and die-cut silhouettes—all{" "}
               <strong className="font-semibold text-[#071324]">
-                fully NFC-enabled
+                100% NFC-enabled
               </strong>{" "}
-              alongside crisp QR redundancy—requiring zero batteries, zero app downloads, and zero recurring monthly subscriptions.
+              with ₹0 monthly fees.
             </p>
           </div>
         </div>
 
-        {/* Right Column: 2x2 Metric Bento Grid + Trust Highlight Bar */}
+        {/* Right Column: 2x2 Uniform Stat Grid */}
         <div className="lg:col-span-5">
-          <div className="grid grid-cols-2 gap-4 sm:gap-5">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5">
             {STATS.map((stat) => (
               <div
                 key={stat.title}
-                className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5 transition-colors hover:border-[#0066FF]/40 sm:p-7"
+                className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4 transition-colors hover:border-[#0066FF]/40 sm:p-6"
               >
-                <p className="font-mono text-2xl font-extrabold tracking-tight text-[#071324] sm:text-4xl">
+                <p className="font-mono text-2xl font-extrabold tracking-tight text-[#071324] sm:text-3xl">
                   {stat.value}
                 </p>
-                <p className="mt-2 text-xs font-bold text-[#071324] sm:text-sm">
+                <p className="mt-1.5 text-xs font-bold text-[#071324] sm:text-sm">
                   {stat.title}
                 </p>
-                <p className="mt-1 text-[11px] font-medium text-[#071324]/60 sm:text-xs">
+                <p className="mt-0.5 text-[11px] font-medium text-slate-500 sm:text-xs">
                   {stat.subtitle}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#0066FF]/15 bg-[#EEF4FC] p-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#0066FF]/15 bg-[#EEF4FC] p-3.5 sm:mt-5 sm:p-4">
             <span className="text-xs font-bold text-[#071324] sm:text-sm">
-              Established October 2026 • Trusted by 200+ Business Locations
+              Established Oct 2026 • 200+ Locations
             </span>
-            <span className="rounded-full bg-white px-3 py-1 font-mono text-[11px] font-bold text-[#0066FF] shadow-xs">
-              ★★★★★ Top-Rated Local Hardware
+            <span className="rounded-full bg-white px-2.5 py-1 font-mono text-[10px] font-bold text-[#0066FF] shadow-xs sm:text-[11px]">
+              ★★★★★ Top-Rated Hardware
             </span>
           </div>
         </div>

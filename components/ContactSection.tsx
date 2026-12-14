@@ -18,10 +18,6 @@ export default function ContactSection({
   const [quantity, setQuantity] = useState("5");
   const [notes, setNotes] = useState("");
 
-  const handleProductSelect = (value: string) => {
-    onProductChange(value);
-  };
-
   const whatsappSummary = useMemo(() => {
     const brand = businessName.trim() || "My Business";
     const phone = contactNumber.trim() || "Not provided";
@@ -46,86 +42,65 @@ export default function ContactSection({
   return (
     <section
       id="contact"
-      className="mx-auto w-full max-w-[1320px] scroll-mt-20 bg-white px-4 py-16 sm:px-6 lg:px-8"
+      className="mx-auto w-full max-w-[1320px] scroll-mt-20 bg-white px-4 py-12 sm:px-6 sm:py-20 lg:px-8"
     >
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-        {/* Left Column: Direct Bengaluru Contact Details */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-12">
+        {/* Left / Top Column: Quick-Action Contact Bar */}
         <div className="flex flex-col justify-between lg:col-span-5">
           <div>
             <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#0066FF] uppercase">
-              Direct Order &amp; Inquiry
+              Direct Order &amp; Enquiry
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#071324] sm:text-4xl">
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#071324] sm:text-4xl">
               Order Your Tapto Stands
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#071324]/70 sm:text-base">
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
               Order single flagship counter stands or request bespoke Tapto Custom hardware tailored to your brand.
             </p>
 
-            <div className="mt-8 space-y-4">
-              <div className="swiss-card flex items-start gap-4 rounded-2xl p-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FC] text-[#0066FF]">
-                  <Phone className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-mono text-[11px] font-semibold text-[#071324]/55 uppercase">
-                    Phone / WhatsApp
-                  </p>
-                  <a
-                    href="tel:+916360370631"
-                    className="mt-0.5 block font-mono text-base font-bold text-[#071324] hover:text-[#0066FF]"
-                  >
-                    +91 63603 70631
-                  </a>
-                </div>
-              </div>
-
-              <div className="swiss-card flex items-start gap-4 rounded-2xl p-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FC] text-[#0066FF]">
-                  <MapPin className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-mono text-[11px] font-semibold text-[#071324]/55 uppercase">
-                    Studio Location
-                  </p>
-                  <p className="mt-0.5 text-sm font-bold text-[#071324]">
-                    Jayanagar, Bengaluru, Karnataka
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#071324]/60">
-                    Fast local delivery across Bengaluru &amp; pan-India shipping
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-8">
+            {/* Mobile-First One-Tap WhatsApp Direct Button */}
             <a
               href={directChatUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="swiss-btn-secondary inline-flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-semibold sm:w-auto sm:px-7"
+              className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#071324] px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#0F1E36]"
             >
-              <MessageCircle className="h-4 w-4 text-[#0066FF]" />
-              <span>WhatsApp Direct Chat</span>
+              <MessageCircle className="h-4 w-4 text-[#38BDF8]" />
+              <span>WhatsApp Direct Order • +91 63603 70631</span>
             </a>
+
+            {/* Clickable Phone & Location Pills */}
+            <div className="mt-3.5 flex flex-wrap gap-2.5">
+              <a
+                href="tel:+916360370631"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 font-mono text-xs font-semibold text-[#071324] hover:border-[#0066FF]"
+              >
+                <Phone className="h-3.5 w-3.5 text-[#0066FF]" />
+                <span>+91 63603 70631</span>
+              </a>
+
+              <div className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#071324]">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0066FF]" />
+                <span className="truncate">Jayanagar, Bengaluru</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Right Column: Clean Fast Order Form */}
+        {/* Right / Bottom Column: Touch-Optimized Enquiry Form (16px inputs prevent iOS zoom) */}
         <div className="lg:col-span-7">
           <form
             onSubmit={handleSubmit}
-            className="swiss-card rounded-[28px] p-6 sm:p-8"
+            className="swiss-card rounded-[28px] p-5 sm:p-8"
           >
-            <h3 className="text-xl font-extrabold text-[#071324]">
+            <h3 className="text-lg font-extrabold text-[#071324] sm:text-xl">
               Fast WhatsApp Order Summary
             </h3>
-            <p className="mt-1 text-xs text-[#071324]/60">
+            <p className="mt-1 text-xs text-slate-500">
               Submitting opens WhatsApp with your pre-formatted order details.
             </p>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="order-business"
@@ -140,7 +115,7 @@ export default function ContactSection({
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
                   placeholder="e.g., Play Salon / The Bloom"
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#071324] outline-none transition-colors focus:border-[#0066FF] focus:bg-white"
+                  className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 text-[16px] text-[#071324] outline-none transition-colors focus:border-[#0066FF] focus:bg-white"
                 />
               </div>
 
@@ -149,7 +124,7 @@ export default function ContactSection({
                   htmlFor="order-phone"
                   className="mb-1.5 block text-xs font-semibold text-[#071324]"
                 >
-                  Contact Number *
+                  Phone / WhatsApp *
                 </label>
                 <input
                   id="order-phone"
@@ -158,24 +133,24 @@ export default function ContactSection({
                   value={contactNumber}
                   onChange={(e) => setContactNumber(e.target.value)}
                   placeholder="+91 98XXX XXXXX"
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#071324] outline-none transition-colors focus:border-[#0066FF] focus:bg-white"
+                  className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 text-[16px] text-[#071324] outline-none transition-colors focus:border-[#0066FF] focus:bg-white"
                 />
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="sm:col-span-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
                 <label
                   htmlFor="order-product"
                   className="mb-1.5 block text-xs font-semibold text-[#071324]"
                 >
-                  Product Selection
+                  Stand / Product Type
                 </label>
                 <select
                   id="order-product"
                   value={selectedProduct}
-                  onChange={(e) => handleProductSelect(e.target.value)}
-                  className="w-full cursor-pointer rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-medium text-[#071324] outline-none transition-colors focus:border-[#0066FF] focus:bg-white"
+                  onChange={(e) => onProductChange(e.target.value)}
+                  className="min-h-[48px] w-full cursor-pointer rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 text-[16px] font-medium text-[#071324] outline-none transition-colors focus:border-[#0066FF] focus:bg-white"
                 >
                   {ORDER_PRODUCT_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -198,7 +173,7 @@ export default function ContactSection({
                   min={1}
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 font-mono text-sm font-semibold text-[#071324] outline-none transition-colors focus:border-[#0066FF] focus:bg-white"
+                  className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 font-mono text-[16px] font-semibold text-[#071324] outline-none transition-colors focus:border-[#0066FF] focus:bg-white"
                 />
               </div>
             </div>
@@ -216,13 +191,13 @@ export default function ContactSection({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Share branch names, custom shape ideas, or links you want programmed..."
-                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#071324] outline-none transition-colors focus:border-[#0066FF] focus:bg-white"
+                className="min-h-[96px] w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-[16px] text-[#071324] outline-none transition-colors focus:border-[#0066FF] focus:bg-white"
               />
             </div>
 
             <button
               type="submit"
-              className="swiss-btn-primary mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-3.5 text-sm font-semibold"
+              className="mt-5 inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0066FF] text-base font-bold text-white shadow-lg shadow-[#0066FF]/25 transition-colors hover:bg-[#0052D4]"
             >
               <Send className="h-4 w-4" />
               <span>Send WhatsApp Order Summary</span>
