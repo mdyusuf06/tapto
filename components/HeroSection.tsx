@@ -87,10 +87,10 @@ export default function HeroSection({
     >
       {/* Editorial Pale Sky-Blue Rounded Hero Container */}
       <div className="relative overflow-hidden rounded-[28px] border border-[#E2E8F0] bg-[#DCE8F8] px-4 pt-5 pb-7 sm:rounded-[36px] sm:px-8 sm:pt-9 sm:pb-10 lg:px-10">
-        {/* Subtle Low-Opacity Client Photo Collage Backdrop */}
+        {/* Subtle Low-Opacity Client Photo Collage Backdrop (z-0) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 grid select-none grid-cols-3 gap-3 overflow-hidden rounded-[28px] p-4 sm:rounded-[36px] md:grid-cols-4"
+          className="pointer-events-none absolute inset-0 z-0 grid select-none grid-cols-3 gap-3 overflow-hidden rounded-[28px] p-4 sm:rounded-[36px] md:grid-cols-4"
         >
           {collageImages.map((src, idx) => (
             <div
@@ -101,7 +101,7 @@ export default function HeroSection({
                 src={src}
                 alt=""
                 loading="lazy"
-                className="h-full w-full object-cover opacity-[0.07] grayscale contrast-110"
+                className="h-full w-full object-cover opacity-[0.05] grayscale contrast-110"
               />
             </div>
           ))}
@@ -110,7 +110,7 @@ export default function HeroSection({
         {/* Soft Translucent Ice-Blue Wash + Radial Studio Spotlight */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[28px] bg-gradient-to-b from-[#DCE8F8]/90 via-[#E6EFFB]/85 to-[#F4F8FE]/95 sm:rounded-[36px]"
+          className="pointer-events-none absolute inset-0 z-0 rounded-[28px] bg-gradient-to-b from-[#DCE8F8]/90 via-[#E6EFFB]/85 to-[#F4F8FE]/95 sm:rounded-[36px]"
         />
         <div
           aria-hidden="true"
@@ -118,8 +118,20 @@ export default function HeroSection({
             background:
               "radial-gradient(circle at 50% 48%, rgba(255,255,255,0.72) 0%, rgba(220,232,248,0.18) 58%, transparent 100%)",
           }}
-          className="pointer-events-none absolute inset-0 rounded-[28px] sm:rounded-[36px]"
+          className="pointer-events-none absolute inset-0 z-0 rounded-[28px] sm:rounded-[36px]"
         />
+
+        {/* Edge-to-Edge Waterfall Tapto Logo Watermark Behind 3D Stand (z-[1]) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-[46%] z-[1] flex w-full -translate-y-1/2 select-none items-center justify-center sm:top-[44%]"
+        >
+          <img
+            src="/assets/tapto-logo-watermark.png"
+            alt=""
+            className="h-auto w-full max-w-none scale-[1.03] object-contain brightness-0 invert opacity-[0.42] sm:opacity-[0.48] [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.95)_28%,rgba(0,0,0,0.85)_68%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.95)_28%,rgba(0,0,0,0.85)_68%,transparent_100%)]"
+          />
+        </div>
 
         {/* Top Header Block (Strictly Above Watermark Stage — Zero Overlap) */}
         <div className="relative z-20 mx-auto mb-4 max-w-2xl text-center sm:mb-6">

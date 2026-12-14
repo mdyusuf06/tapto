@@ -380,20 +380,8 @@ export default function Stand3DViewer({
 
   return (
     <div ref={containerRef} className="flex w-full flex-col items-center">
-      {/* 3D Canvas Viewport with Centered TAPTO Watermark & Concentric NFC Pulse Rings Behind */}
+      {/* 3D Canvas Viewport with Concentric NFC Pulse Rings Behind */}
       <div className="relative flex h-[290px] w-full max-w-[560px] items-center justify-center sm:h-[420px] md:h-[480px]">
-        {/* Oversized Geometric Watermark Anchored Strictly Behind 3D Stand */}
-        <span
-          aria-hidden="true"
-          style={{
-            fontFamily:
-              '"Syne", "Outfit", "Plus Jakarta Sans", "Montserrat", system-ui, sans-serif',
-          }}
-          className="pointer-events-none absolute top-1/2 left-1/2 z-0 -translate-x-1/2 -translate-y-1/2 select-none text-[76px] leading-none font-extrabold tracking-[-0.04em] text-white/75 sm:text-[135px] md:text-[175px]"
-        >
-          TAPTO
-        </span>
-
         {/* 3 Concentric Expanding NFC Pulse Rings behind the 3D stand */}
         <div
           aria-hidden="true"
