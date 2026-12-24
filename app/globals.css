@@ -98,6 +98,26 @@ body {
   animation: tapto-nfc-pulse 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
+@keyframes tapto-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-tapto-marquee {
+  display: flex;
+  width: max-content;
+  animation: tapto-marquee 56s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .animate-tapto-marquee {
+  animation-play-state: paused;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

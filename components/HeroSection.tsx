@@ -1,15 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, Layers, Wifi } from "lucide-react";
-import AnimatedCounter from "@/components/AnimatedCounter";
-import {
-  ClientDeployment,
-  DEFAULT_CLIENTS,
-  StandModeId,
-} from "@/lib/tapto-data";
+import { ArrowRight, Camera, Play, Star, Zap } from "lucide-react";
+import { StandModeId } from "@/lib/tapto-data";
 
 const Stand3DViewer = dynamic(() => import("@/components/Stand3DViewer"), {
   ssr: false,
@@ -20,209 +15,84 @@ const Stand3DViewer = dynamic(() => import("@/components/Stand3DViewer"), {
   ),
 });
 
-const FALLBACK_COLLAGE_IMAGES = [
-  "/assets/clients/client-1.jpeg",
-  "/assets/clients/client-2.jpeg",
-  "/assets/clients/client-3.jpeg",
-  "/assets/clients/client-4.jpeg",
-  "/assets/clients/client-5.jpeg",
-  "/assets/clients/client-6.jpeg",
-  "/assets/clients/client-7.jpeg",
-  "/assets/clients/ikoi-stand.jpeg",
-];
-
 export default function HeroSection() {
   const [selectedMode, setSelectedMode] =
     useState<StandModeId>("google-review");
-  const [collageImages, setCollageImages] = useState<string[]>(
-    FALLBACK_COLLAGE_IMAGES
-  );
 
-  useEffect(() => {
-    let active = true;
-    async function loadCollage() {
-      try {
-        const res = await fetch("/api/clients", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as { clients?: ClientDeployment[] };
-        const list =
-          Array.isArray(data.clients) && data.clients.length > 0
-            ? data.clients
-            : DEFAULT_CLIENTS;
-        const urls = Array.from(
-          new Set(
-            list
-              .flatMap((c) =>
-                c.images && c.images.length > 0 ? c.images : [c.image]
-              )
-              .filter(Boolean)
-          )
-        ).slice(0, 8);
-        if (active && urls.length >= 4) {
-          setCollageImages(urls);
-        }
-      } catch {
-        // Keep fallback collage
-      }
+  const handleScrollToDemo = () => {
+    const el = document.getElementById("demo-video");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    loadCollage();
-    return () => {
-      active = false;
-    };
-  }, []);
+  };
 
   return (
     <section
       id="top"
-      className="mx-auto w-full max-w-[1320px] px-3 pt-3 pb-8 sm:px-6 sm:pt-5 sm:pb-12 lg:px-8"
+      className="relative overflow-hidden bg-white pt-6 pb-8 sm:pt-10 sm:pb-12"
     >
-      {/* Editorial Pale Sky-Blue Rounded Hero Container */}
-      <div className="relative overflow-hidden rounded-[28px] border border-[#E2E8F0] bg-[#DCE8F8] px-4 pt-5 pb-7 sm:rounded-[36px] sm:px-8 sm:pt-9 sm:pb-10 lg:px-10">
-        {/* Subtle Low-Opacity Client Photo Collage Backdrop (z-0) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 grid select-none grid-cols-3 gap-3 overflow-hidden rounded-[28px] p-4 sm:rounded-[36px] md:grid-cols-4"
-        >
-          {collageImages.map((src, idx) => (
-            <div
-              key={`${src}-${idx}`}
-              className="relative aspect-[4/3] overflow-hidden rounded-2xl"
-            >
-              <img
-                src={src}
-                alt=""
-                loading="lazy"
-                className="h-full w-full object-cover opacity-[0.05] grayscale contrast-110"
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Left Column: Copy, CTAs & Feature Strip */}
+          <div className="text-center lg:col-span-6 lg:text-left">
+            <h1 className="text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] text-[#071324] sm:text-5xl lg:text-[56px]">
+              Smart NFC &amp;
+              <br className="hidden sm:inline" /> QR Stands Built
+              <br className="hidden sm:inline" /> for{" "}
+              <span className="text-[#0066FF]">Modern</span> Counters.
+            </h1>
+
+            <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
+              Instant UPI payments, 5-star Google reviews &amp; social growth —
+              zero batteries or apps.
+            </p>
+
+            {/* Primary & Secondary CTAs */}
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start">
+              <Link
+                href="/order"
+                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-[#0066FF] px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-[#0066FF]/20 transition-all hover:-translate-y-0.5 hover:bg-[#0052CC] active:scale-[0.97] sm:text-base"
+              >
+                <span>Order Now</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+
+              <button
+                type="button"
+                onClick={handleScrollToDemo}
+                className="inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-[#071324] transition-all hover:-translate-y-0.5 hover:border-[#0066FF]/40 active:scale-[0.97] sm:text-base"
+              >
+                <Play className="h-3.5 w-3.5 fill-[#0066FF] text-[#0066FF]" />
+                <span>Watch Demo</span>
+              </button>
+            </div>
+
+            {/* Bottom Feature Strip */}
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-sm font-semibold text-[#071324] lg:justify-start">
+              <span className="inline-flex items-center gap-1.5">
+                <Zap className="h-4 w-4 fill-amber-400 text-amber-500" />
+                <span>Tap &amp; Pay</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
+                <span>Get Reviews</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Camera className="h-4 w-4 text-[#0066FF]" />
+                <span>Grow on Instagram</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Right Column: Interactive 3D Stand Viewer with Pale-Blue Curved Studio Glow */}
+          <div className="relative lg:col-span-6">
+            <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#DCE9FF] via-[#EEF4FF] to-transparent px-3 pt-4 pb-6 sm:px-6 sm:pt-6 sm:pb-7 lg:rounded-tl-[48px] lg:rounded-tr-[32px] lg:rounded-br-[32px] lg:rounded-bl-[120px]">
+              <Stand3DViewer
+                selectedMode={selectedMode}
+                onModeChange={setSelectedMode}
               />
             </div>
-          ))}
-        </div>
-
-        {/* Soft Translucent Ice-Blue Wash + Radial Studio Spotlight */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 rounded-[28px] bg-gradient-to-b from-[#DCE8F8]/90 via-[#E6EFFB]/85 to-[#F4F8FE]/95 sm:rounded-[36px]"
-        />
-        <div
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 48%, rgba(255,255,255,0.72) 0%, rgba(220,232,248,0.18) 58%, transparent 100%)",
-          }}
-          className="pointer-events-none absolute inset-0 z-0 rounded-[28px] sm:rounded-[36px]"
-        />
-
-        {/* Edge-to-Edge Waterfall Tapto Logo Watermark Behind 3D Stand (z-[1]) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[46%] z-[1] flex w-full -translate-y-1/2 select-none items-center justify-center sm:top-[44%]"
-        >
-          <img
-            src="/assets/tapto-logo-watermark.png"
-            alt=""
-            className="h-auto w-full max-w-none scale-[1.03] object-contain brightness-0 invert opacity-[0.42] sm:opacity-[0.48] [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.95)_28%,rgba(0,0,0,0.85)_68%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.95)_28%,rgba(0,0,0,0.85)_68%,transparent_100%)]"
-          />
-        </div>
-
-        {/* Top Header Block (Strictly Above Watermark Stage — Zero Overlap) */}
-        <div className="relative z-20 mx-auto mb-4 max-w-2xl text-center sm:mb-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#0066FF] uppercase shadow-xs">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0066FF]" />
-            Bengaluru Smart NFC Hardware
-          </span>
-          <h1 className="mt-3 text-2xl leading-[1.15] font-extrabold tracking-[-0.02em] text-[#071324] sm:text-4xl lg:text-[44px] lg:leading-[1.1]">
-            Smart NFC &amp; QR Stands Built for Modern Counters.
-          </h1>
-          <p className="mx-auto mt-2.5 max-w-xl text-xs leading-relaxed text-[#071324]/70 sm:text-sm">
-            Instant UPI payments, 5-star Google reviews &amp; social growth—zero batteries or apps.
-          </p>
-        </div>
-
-        {/* Centerpiece Stage: Flanking Milestone Cards + 3D Stand */}
-        <div className="relative z-10 grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-6">
-          {/* Desktop Left Floating Card: 500+ Stands Delivered */}
-          <div className="hidden justify-start lg:col-span-3 lg:flex">
-            <div className="swiss-card w-full max-w-[275px] rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#0066FF]/40">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF4FC] text-[#0066FF]">
-                <Wifi className="h-5 w-5 rotate-90" />
-              </div>
-              <h2 className="mt-4 text-base font-bold text-[#071324]">
-                <AnimatedCounter target={500} suffix="+" /> Stands Delivered
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#071324]/70">
-                Scaled across <AnimatedCounter target={200} suffix="+" /> cafes, salons &amp; retail locations since launching in October 2026.
-              </p>
-              <div className="mt-3.5 inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#071324]/80">
-                Rated 4.9★ Across 200+ Bengaluru Venues
-              </div>
-            </div>
           </div>
-
-          {/* Centerpiece Interactive 3D Model */}
-          <div className="lg:col-span-6">
-            <Stand3DViewer
-              selectedMode={selectedMode}
-              onModeChange={setSelectedMode}
-            />
-          </div>
-
-          {/* Desktop Right Floating Card: Tap & Scan in 0.2s */}
-          <div className="hidden justify-end lg:col-span-3 lg:flex">
-            <div className="swiss-card w-full max-w-[275px] rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#0066FF]/40">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF4FC] text-[#0066FF]">
-                <Layers className="h-5 w-5" />
-              </div>
-              <h2 className="mt-4 text-base font-bold text-[#071324]">
-                Tap &amp; Scan in{" "}
-                <AnimatedCounter target={0.2} decimals={1} suffix="s" />
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#071324]/70">
-                6×4 inch weighted acrylic built for iOS &amp; Android—zero apps or batteries.
-              </p>
-              <div className="mt-3.5 inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#071324]/80">
-                Custom Shapes &amp; Sizes Available
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Compact 2-Column Milestone Strip */}
-        <div className="relative z-10 mt-4 grid grid-cols-2 gap-2.5 lg:hidden">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5">
-            <h2 className="text-sm font-extrabold text-[#071324]">
-              <AnimatedCounter target={500} suffix="+" /> Stands
-            </h2>
-            <p className="mt-1 text-[11px] leading-snug text-[#071324]/70">
-              <AnimatedCounter target={200} suffix="+" /> locations since Oct 2026
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5">
-            <h2 className="text-sm font-extrabold text-[#071324]">
-              <AnimatedCounter target={0.2} decimals={1} suffix="s" /> Tap &amp; Scan
-            </h2>
-            <p className="mt-1 text-[11px] leading-snug text-[#071324]/70">
-              iOS &amp; Android • Zero apps
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom CTA Row */}
-        <div className="relative z-20 mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            href="/order"
-            className="swiss-btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-semibold sm:w-auto"
-          >
-            <span>Order Flagship Stand</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-
-          <Link
-            href="/custom"
-            className="swiss-btn-secondary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold sm:w-auto"
-          >
-            <span>Explore Custom</span>
-          </Link>
         </div>
       </div>
     </section>

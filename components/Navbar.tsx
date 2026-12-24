@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -25,9 +25,9 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#E2E8F0] bg-white">
-      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
-        {/* Left: Seamless, Larger Tapto Logo */}
+    <header className="sticky top-0 z-40 w-full border-b border-slate-100 bg-white">
+      <div className="mx-auto flex h-[76px] max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Left: Tapto Logo */}
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
@@ -35,18 +35,18 @@ export default function Navbar() {
         >
           <Image
             src="/assets/tapto-logo.jpg"
-            alt="Tapto"
+            alt="Tapto — Smart NFC and QR Counter Stands Bengaluru"
             width={220}
             height={76}
             priority
-            className="h-9 w-auto object-contain mix-blend-multiply sm:h-12"
+            className="h-9 w-auto object-contain mix-blend-multiply sm:h-10"
           />
         </Link>
 
-        {/* Center: Real Next.js Route Links with Active Highlight */}
+        {/* Center: Horizontal Navigation Links with Active Blue Underline */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-7 lg:flex"
+          className="hidden h-full items-center gap-7 lg:flex"
         >
           {NAV_LINKS.map((link) => {
             const active = isLinkActive(link.href);
@@ -54,10 +54,10 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-sm font-semibold transition-colors ${
+                className={`inline-flex h-full items-center border-b-2 text-sm font-semibold transition-colors ${
                   active
-                    ? "text-[#0066FF]"
-                    : "text-[#071324]/75 hover:text-[#0066FF]"
+                    ? "border-[#0066FF] text-[#0066FF]"
+                    : "border-transparent text-[#071324]/75 hover:text-[#0066FF]"
                 }`}
               >
                 {link.label}
@@ -66,14 +66,15 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Right: Order Now CTA -> /order + Mobile Hamburger */}
+        {/* Right: Order Now CTA + Mobile Hamburger */}
         <div className="flex items-center gap-2.5">
           <Link
             href="/order"
             onClick={() => setMobileOpen(false)}
-            className="swiss-btn-primary inline-flex items-center justify-center rounded-full px-3.5 py-2 text-xs font-semibold sm:px-5 sm:py-2.5 sm:text-sm"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0066FF] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#0052CC] active:scale-[0.97] sm:px-6 sm:py-2.5 sm:text-sm"
           >
-            Order Now
+            <span>Order Now</span>
+            <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </Link>
 
           <button
@@ -81,7 +82,7 @@ export default function Navbar() {
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#071324] transition-colors hover:bg-[#F8FAFC] lg:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-[#071324] transition-colors hover:bg-[#F8FAFC] lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" />
@@ -92,9 +93,9 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Smooth Slide-Down Mobile Drawer */}
+      {/* Mobile Drawer */}
       <div
-        className={`grid overflow-hidden border-t border-[#E2E8F0] bg-white transition-all duration-300 ease-out lg:hidden ${
+        className={`grid overflow-hidden border-t border-slate-100 bg-white transition-all duration-300 ease-out lg:hidden ${
           mobileOpen
             ? "grid-rows-[1fr] opacity-100"
             : "pointer-events-none grid-rows-[0fr] border-t-transparent opacity-0"

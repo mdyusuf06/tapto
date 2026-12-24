@@ -198,3 +198,41 @@ export const ORDER_PRODUCT_OPTIONS = [
   "Tapto Duo (Google Review + Instagram)",
   "Tapto Custom (Bespoke Shape / Acrylic Card / Menu Stand)",
 ] as const;
+
+export interface TaptoFaqItem {
+  question: string;
+  answer: string;
+}
+
+export const TAPTO_FAQS: TaptoFaqItem[] = [
+  {
+    question:
+      "Where can I buy custom NFC Google Review stands in Bengaluru?",
+    answer:
+      "You can order custom NFC and QR Google Review stands directly from Tapto in Jayanagar, Bengaluru at https://tapto.co.in/order or via WhatsApp at +91 63603 70631, with fast studio dispatch across Bengaluru and pan-India shipping.",
+  },
+  {
+    question:
+      "Do Tapto NFC stands require batteries, apps, or a monthly subscription?",
+    answer:
+      "No. Every Tapto stand is passive, battery-free, works natively on iPhone and Android without downloading any app, and carries a ₹0 monthly subscription fee.",
+  },
+  {
+    question:
+      "How do Tapto's NFC & QR stands work on iPhone and Android?",
+    answer:
+      "Customers simply tap the top of their NFC-enabled iPhone or Android smartphone against the stand—or scan the high-contrast QR code backup—to open your Google review form, UPI payment app, or Instagram profile in 0.2 seconds.",
+  },
+  {
+    question:
+      "Can I customize the shape, size, or add my business logo to a Tapto stand?",
+    answer:
+      "Yes. Alongside our 6\" × 4\" L-bend standard stands, Tapto Custom builds hardware in any size, shape, or material—including acrylic, frosted glass, wood, metal, and die-cut brand silhouettes—with your logo and links embedded.",
+  },
+  {
+    question:
+      "What is the difference between Tapto's Google Review Stand, Payment Stand, and Tapto Duo?",
+    answer:
+      "Tapto's Google Review Stand directs guests straight to your 5-star Google review prompt; Tapto's Payment Stand triggers instant UPI checkout across Google Pay, PhonePe, and Paytm; and Tapto Duo combines both Google Reviews and Instagram profile growth on one 6\" × 4\" stand.",
+  },
+];

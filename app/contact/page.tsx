@@ -3,9 +3,12 @@ import Link from "next/link";
 import { ArrowRight, MapPin, MessageCircle, Phone } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Contact Us — Tapto Bengaluru",
+  title: "Contact Us — Bengaluru Studio & WhatsApp",
   description:
     "Reach Tapto in Jayanagar, Bengaluru (+91 63603 70631) via WhatsApp or build your custom stand order online.",
+  alternates: {
+    canonical: "https://tapto.co.in/contact",
+  },
 };
 
 export default function ContactPage() {

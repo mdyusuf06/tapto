@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   CLIENT_CATEGORIES,
@@ -86,41 +87,55 @@ export default function ClientGallery() {
       className="w-full scroll-mt-20 border-t border-[#E2E8F0] bg-[#F4F7FB] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-        {/* Header + Horizontally Scrollable Mobile Filter Tabs */}
-        <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-10 md:flex-row md:items-end">
+        {/* Header + Smooth Animated Filter Tabs */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-7 flex flex-col justify-between gap-4 sm:mb-10 md:flex-row md:items-end"
+        >
           <div>
             <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#0066FF] uppercase">
               Client Wall
             </p>
-            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#071324] sm:mt-2 sm:text-4xl">
+            <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#071324] sm:mt-2 sm:text-4xl">
               Trusted Across Bengaluru
-            </h2>
+            </h1>
           </div>
 
           <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             {CLIENT_CATEGORIES.map((category) => {
               const active = selectedCategory === category;
               return (
-                <button
+                <motion.button
                   key={category}
                   type="button"
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => setSelectedCategory(category)}
-                  className={`shrink-0 cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                  className={`relative shrink-0 cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                     active
-                      ? "border-[#0066FF] bg-[#0066FF] text-white"
+                      ? "border-transparent text-white"
                       : "border-[#E2E8F0] bg-white text-[#071324]/75 hover:border-[#CBD5E1] hover:text-[#071324]"
                   }`}
                 >
-                  {category}
-                </button>
+                  {active && (
+                    <motion.span
+                      layoutId="clientFilterActivePill"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#0066FF]"
+                    />
+                  )}
+                  <span className="relative z-10">{category}</span>
+                </motion.button>
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
         {/* Sleek 2-Column Mobile App Grid -> 3/4 Col Desktop */}
         <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-          {filteredClients.map((client) => {
+          {filteredClients.map((client, idx) => {
             const photos =
               client.images && client.images.length > 0
                 ? client.images
@@ -131,25 +146,35 @@ export default function ClientGallery() {
             );
             const currentSrc = photos[activeIndex];
             const isDataUrl = currentSrc.startsWith("data:");
+            const descriptiveAlt = `Tapto ${client.productGiven} installed at ${client.companyName} Bengaluru`;
 
             return (
-              <article
+              <motion.article
                 key={client.id}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.35,
+                  delay: Math.min((idx % 4) * 0.05, 0.2),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileTap={{ scale: 0.985 }}
                 onClick={() => openLightbox(client, activeIndex)}
-                className="group swiss-card-hover cursor-pointer overflow-hidden rounded-2xl p-2 sm:rounded-3xl sm:p-3.5"
+                className="group swiss-card-hover cursor-pointer overflow-hidden rounded-2xl p-2 hover:-translate-y-1 sm:rounded-3xl sm:p-3.5"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F8FAFC] sm:rounded-2xl">
                   {isDataUrl ? (
                     <img
                       src={currentSrc}
-                      alt={client.companyName}
+                      alt={descriptiveAlt}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
                     <Image
                       src={currentSrc}
-                      alt={client.companyName}
+                      alt={descriptiveAlt}
                       fill
                       loading="lazy"
                       sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -203,93 +228,103 @@ export default function ClientGallery() {
                   <p className="truncate font-mono text-[10px] font-semibold text-[#0066FF] sm:text-xs">
                     {client.category}
                   </p>
-                  <h3 className="mt-0.5 line-clamp-1 text-sm leading-snug font-bold text-[#071324] sm:mt-1 sm:text-lg">
+                  <h2 className="mt-0.5 line-clamp-1 text-sm leading-snug font-bold text-[#071324] sm:mt-1 sm:text-lg">
                     {client.companyName}
-                  </h3>
+                  </h2>
                   <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 sm:text-xs">
                     {client.productGiven}
                   </p>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>
       </div>
 
       {/* Clean Mobile-Friendly Lightbox Modal */}
-      {lightboxClient && (
-        <div
-          onClick={() => setLightboxClient(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071324]/75 p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-3.5 shadow-2xl sm:p-5"
+      <AnimatePresence>
+        {lightboxClient && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setLightboxClient(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#071324]/75 p-4"
           >
-            <button
-              type="button"
-              aria-label="Close photo"
-              onClick={() => setLightboxClient(null)}
-              className="absolute top-5 right-5 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-[#071324] shadow-md hover:bg-[#F8FAFC]"
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-3.5 shadow-2xl sm:p-5"
             >
-              <X className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                aria-label="Close photo"
+                onClick={() => setLightboxClient(null)}
+                className="absolute top-5 right-5 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-[#071324] shadow-md hover:bg-[#F8FAFC]"
+              >
+                <X className="h-4 w-4" />
+              </button>
 
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#F8FAFC]">
-              <img
-                src={lightboxPhotos[lightboxIndex] || lightboxClient.image}
-                alt={lightboxClient.companyName}
-                className="h-full w-full object-cover"
-              />
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#F8FAFC]">
+                <img
+                  src={lightboxPhotos[lightboxIndex] || lightboxClient.image}
+                  alt={`Tapto ${lightboxClient.productGiven} installed at ${lightboxClient.companyName} Bengaluru`}
+                  className="h-full w-full object-cover"
+                />
 
-              {lightboxPhotos.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    aria-label="Previous photo"
-                    onClick={() =>
-                      setLightboxIndex(
-                        (i) =>
-                          (i - 1 + lightboxPhotos.length) %
-                          lightboxPhotos.length
-                      )
-                    }
-                    className="absolute top-1/2 left-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#071324] shadow-md"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next photo"
-                    onClick={() =>
-                      setLightboxIndex(
-                        (i) => (i + 1) % lightboxPhotos.length
-                      )
-                    }
-                    className="absolute top-1/2 right-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#071324] shadow-md"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </>
-              )}
-            </div>
-
-            <div className="px-2 pt-4 pb-1">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold text-[#0066FF]">
-                  {lightboxClient.category}
-                </span>
-                <span className="rounded-full bg-[#F4F7FB] px-3 py-1 text-xs font-semibold text-[#071324]/75">
-                  {lightboxClient.productGiven}
-                </span>
+                {lightboxPhotos.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Previous photo"
+                      onClick={() =>
+                        setLightboxIndex(
+                          (i) =>
+                            (i - 1 + lightboxPhotos.length) %
+                            lightboxPhotos.length
+                        )
+                      }
+                      className="absolute top-1/2 left-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#071324] shadow-md"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next photo"
+                      onClick={() =>
+                        setLightboxIndex(
+                          (i) => (i + 1) % lightboxPhotos.length
+                        )
+                      }
+                      className="absolute top-1/2 right-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#071324] shadow-md"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </>
+                )}
               </div>
-              <h3 className="mt-1.5 text-xl font-extrabold text-[#071324]">
-                {lightboxClient.companyName}
-              </h3>
-            </div>
-          </div>
-        </div>
-      )}
+
+              <div className="px-2 pt-4 pb-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-semibold text-[#0066FF]">
+                    {lightboxClient.category}
+                  </span>
+                  <span className="rounded-full bg-[#F4F7FB] px-3 py-1 text-xs font-semibold text-[#071324]/75">
+                    {lightboxClient.productGiven}
+                  </span>
+                </div>
+                <h3 className="mt-1.5 text-xl font-extrabold text-[#071324]">
+                  {lightboxClient.companyName}
+                </h3>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

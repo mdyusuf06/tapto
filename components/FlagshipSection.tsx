@@ -3,6 +3,7 @@
 import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ArrowRight, Star } from "lucide-react";
 import { FLAGSHIP_STANDS, StandModeId } from "@/lib/tapto-data";
 
@@ -45,7 +46,13 @@ export default function FlagshipSection() {
       className="mx-auto w-full max-w-[1320px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
     >
       {/* Editorial Section Header */}
-      <div className="mb-8 flex flex-col justify-between gap-3 border-b border-[#E2E8F0] pb-5 md:mb-10 md:flex-row md:items-end md:pb-6">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="mb-8 flex flex-col justify-between gap-3 border-b border-[#E2E8F0] pb-5 md:mb-10 md:flex-row md:items-end md:pb-6"
+      >
         <div>
           <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#0066FF] uppercase">
             Core Flagship Hardware
@@ -57,7 +64,7 @@ export default function FlagshipSection() {
         <p className="max-w-md text-xs leading-relaxed text-[#071324]/70 sm:text-sm">
           Precision 6&quot; × 4&quot; L-bend cast acrylic stands available for single-unit or multi-branch orders. Ready to tap out of the box.
         </p>
-      </div>
+      </motion.div>
 
       {/* Mobile Swipeable Snap-Carousel / Desktop 3-Column Grid */}
       <div
@@ -65,20 +72,28 @@ export default function FlagshipSection() {
         onScroll={handleScroll}
         className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0"
       >
-        {FLAGSHIP_STANDS.map((stand) => {
+        {FLAGSHIP_STANDS.map((stand, idx) => {
           const isNew = stand.badgeVariant === "newly-launched";
           const productSlug = ORDER_QUERY_MAP[stand.id];
           return (
-            <article
+            <motion.article
               key={stand.id}
-              className="group swiss-card-hover flex min-w-[82vw] max-w-[330px] shrink-0 snap-center flex-col justify-between rounded-3xl p-5 sm:p-6 md:min-w-0 md:max-w-none"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                duration: 0.4,
+                delay: idx * 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="group swiss-card-hover flex min-w-[82vw] max-w-[330px] shrink-0 snap-center flex-col justify-between rounded-3xl p-5 hover:-translate-y-1 sm:p-6 md:min-w-0 md:max-w-none"
             >
               <div>
                 {/* Apple-Style 3D L-Bend Cutout Stage */}
                 <div className="relative flex aspect-square w-full items-center justify-center rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 sm:p-6">
                   <Image
                     src={stand.cardImage}
-                    alt={stand.name}
+                    alt={`${stand.name} — 6×4 inch L-bend acrylic NFC and QR counter stand by Tapto Bengaluru`}
                     width={540}
                     height={540}
                     loading="lazy"
@@ -116,13 +131,13 @@ export default function FlagshipSection() {
               <div className="mt-5 border-t border-[#E2E8F0] pt-4 sm:mt-6">
                 <Link
                   href={`/order?product=${productSlug}`}
-                  className="swiss-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold sm:py-3"
+                  className="swiss-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold active:scale-[0.97] sm:py-3"
                 >
                   <span>Order This Stand</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
-            </article>
+            </motion.article>
           );
         })}
       </div>

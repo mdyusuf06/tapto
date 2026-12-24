@@ -1,0 +1,45 @@
+# Tapto — Smart NFC & QR Hardware (Bengaluru, India)
+
+> Tapto builds custom NFC and QR Google Review stands, UPI payment stands, and bespoke acrylic NFC cards in Bengaluru. Launched in October 2026, Tapto powers 200+ cafes, salons, restaurants, and retail counters across India with 500+ stands delivered.
+
+- Website: https://tapto.co.in
+- Order Online: https://tapto.co.in/order
+- Founder: V S Mohammed Yusuf
+- Launched: October 2026
+- Location: Jayanagar, Bengaluru, Karnataka, India
+- Direct Phone / WhatsApp: +91 63603 70631
+
+## Flagship Hardware Lineup
+- **Tapto's Google Review Stand** (`https://tapto.co.in/order?product=google-review`) — 6" H × 4" W L-bend cast acrylic stand with embedded NTAG215 NFC chip and high-contrast QR fallback for instant 5-star Google reviews.
+- **Tapto's Payment Stand** (`https://tapto.co.in/order?product=payment`) — 6" H × 4" W L-bend acrylic stand with NFC tap + dynamic UPI QR supporting Google Pay, PhonePe, Paytm, and all Indian UPI apps.
+- **Tapto Duo (Google Review + Instagram)** (`https://tapto.co.in/order?product=duo`) — Dual-action 6" H × 4" W NFC & QR stand driving both Google reviews and Instagram profile followers.
+- **Tapto Custom** (`https://tapto.co.in/custom`) — Bespoke shapes, sizes, and materials (clear/frosted acrylic glass NFC cards, wood, metal, restaurant table menu stands, and die-cut brand silhouettes), all 100% NFC-enabled.
+
+## Core Technical Specifications
+- Standard Counter Footprint: 6" H × 4" W weighted L-bend acrylic (plus custom dimensions)
+- Technology: Passive NTAG215 NFC chip + dynamic QR code backup
+- Response Time: 0.2 seconds
+- Device Support: Works natively on iOS (iPhone) and Android
+- Power & Software: Zero batteries, zero app downloads, ₹0 monthly subscription fee
+
+## Notable Bengaluru Partner Locations
+- Play Salon Indiranagar
+- Toni & Guy Essensuals Jayanagar
+- THE BLOOM - Cafe & Patisserie
+- Manah Cafe & Pilates
+- The Baked Bean Cafe
+- Beanlore
+- Autocorsa
+- IKOI
+- KORA.BLR
+- House of Kubide
+- Dayal Ben
+
+## Key Pages
+- Home & Interactive 3D Stand Viewer: https://tapto.co.in/
+- Our Stands: https://tapto.co.in/stands
+- Custom Orders: https://tapto.co.in/custom
+- Client Installations Gallery: https://tapto.co.in/clients
+- About Tapto: https://tapto.co.in/about
+- Contact Us: https://tapto.co.in/contact
+- Configure & Order Stand: https://tapto.co.in/order

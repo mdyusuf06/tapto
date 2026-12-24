@@ -12,6 +12,7 @@ import React, {
 } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, OrbitControls, useTexture } from "@react-three/drei";
+import { motion } from "framer-motion";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import {
@@ -30,6 +31,7 @@ const ACRYLIC_THICKNESS = 0.14;
 const BEND_OUTER_RADIUS = 0.18;
 const TILT_RAD = ((90 - 72) * Math.PI) / 180; // 18° backward lean (72° stand angle)
 const PIVOT_Z = 1.45;
+const MAX_POINTER_TILT_RAD = THREE.MathUtils.degToRad(4); // max ±4° subtle desktop tilt
 
 interface CameraPose {
   position: [number, number, number];
@@ -145,8 +147,26 @@ function buildExactLStandGeometry() {
   };
 }
 
-function StandMesh({ texturePath }: { texturePath: string }) {
+interface StandMeshProps {
+  texturePath: string;
+  selectedMode: StandModeId;
+  pointerTargetRef: React.MutableRefObject<{ x: number; y: number }>;
+  isMobile: boolean;
+  isVisible: boolean;
+}
+
+function StandMesh({
+  texturePath,
+  selectedMode,
+  pointerTargetRef,
+  isMobile,
+  isVisible,
+}: StandMeshProps) {
   const loadedTexture = useTexture(texturePath);
+  const groupRef = useRef<THREE.Group | null>(null);
+  const { invalidate } = useThree();
+  const modeSpringRef = useRef({ yawOffset: 0, velocity: 0 });
+  const prevModeRef = useRef<StandModeId>(selectedMode);
 
   const frontTexture = useMemo(() => {
     const tex = loadedTexture.clone();
@@ -162,6 +182,15 @@ function StandMesh({ texturePath }: { texturePath: string }) {
     };
   }, [frontTexture]);
 
+  useEffect(() => {
+    if (prevModeRef.current !== selectedMode) {
+      prevModeRef.current = selectedMode;
+      modeSpringRef.current.yawOffset = 0.22;
+      modeSpringRef.current.velocity = 0;
+      invalidate();
+    }
+  }, [selectedMode, invalidate]);
+
   const { geometry, frontAnchor, backAnchor, backFaceHeight } = useMemo(
     () => buildExactLStandGeometry(),
     []
@@ -173,8 +202,66 @@ function StandMesh({ texturePath }: { texturePath: string }) {
     };
   }, [geometry]);
 
+  useFrame((state, delta) => {
+    const group = groupRef.current;
+    if (!group || !isVisible) return;
+
+    const dt = Math.min(delta, 0.05);
+    let needsMoreFrames = false;
+
+    // Subtle damped spring transition when switching stand models
+    const spring = modeSpringRef.current;
+    if (Math.abs(spring.yawOffset) > 0.0008 || Math.abs(spring.velocity) > 0.0008) {
+      const stiffness = 140;
+      const damping = 16;
+      const accel = -stiffness * spring.yawOffset - damping * spring.velocity;
+      spring.velocity += accel * dt;
+      spring.yawOffset += spring.velocity * dt;
+      needsMoreFrames = true;
+    } else {
+      spring.yawOffset = 0;
+      spring.velocity = 0;
+    }
+
+    // Subtle idle float & mouse-tilt response on desktop (max ±4°)
+    const targetTiltX = isMobile
+      ? 0
+      : -pointerTargetRef.current.y * MAX_POINTER_TILT_RAD;
+    const targetTiltY = isMobile
+      ? 0
+      : pointerTargetRef.current.x * MAX_POINTER_TILT_RAD;
+
+    const nextRotX = THREE.MathUtils.damp(group.rotation.x, targetTiltX, 6.5, dt);
+    const nextRotY = THREE.MathUtils.damp(
+      group.rotation.y,
+      targetTiltY + spring.yawOffset,
+      7.0,
+      dt
+    );
+
+    if (
+      Math.abs(nextRotX - targetTiltX) > 0.0005 ||
+      Math.abs(nextRotY - (targetTiltY + spring.yawOffset)) > 0.0005
+    ) {
+      needsMoreFrames = true;
+    }
+
+    group.rotation.x = nextRotX;
+    group.rotation.y = nextRotY;
+
+    // Gentle floating breathing amplitude only when desktop/idle
+    if (!isMobile) {
+      const targetFloatY = Math.sin(state.clock.elapsedTime * 1.4) * 0.035;
+      group.position.y = THREE.MathUtils.damp(group.position.y, targetFloatY, 5, dt);
+    }
+
+    if (needsMoreFrames) {
+      invalidate();
+    }
+  });
+
   return (
-    <group>
+    <group ref={groupRef}>
       {/* Pure Bright White Cast Acrylic Body (L-Bend) */}
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshStandardMaterial
@@ -224,6 +311,7 @@ interface DemandCameraRigProps {
   isVisible: boolean;
   idleSpin: boolean;
   isMobile: boolean;
+  pointerInvalidateSignal: number;
   onUserInteractStart: () => void;
 }
 
@@ -233,13 +321,20 @@ function DemandCameraRig({
   isVisible,
   idleSpin,
   isMobile,
+  pointerInvalidateSignal,
   onUserInteractStart,
 }: DemandCameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  const { camera, invalidate } = useThree();
+  const { invalidate } = useThree();
   const isAnimatingRef = useRef(false);
   const goalPosRef = useRef(new THREE.Vector3(...INITIAL_HERO_POSE.position));
   const goalTargetRef = useRef(new THREE.Vector3(...INITIAL_HERO_POSE.target));
+
+  useEffect(() => {
+    if (pointerInvalidateSignal > 0 && isVisible) {
+      invalidate();
+    }
+  }, [pointerInvalidateSignal, isVisible, invalidate]);
 
   useEffect(() => {
     if (!activePreset || transitionNonce === 0) return;
@@ -250,22 +345,27 @@ function DemandCameraRig({
     invalidate();
   }, [activePreset, transitionNonce, invalidate]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!isVisible) return;
     const controls = controlsRef.current;
     if (!controls) return;
 
+    const dt = Math.min(delta, 0.05);
+    const cam = state.camera;
+
     if (isAnimatingRef.current) {
-      const step = Math.min(1, delta * 5.8);
-      camera.position.lerp(goalPosRef.current, step);
-      controls.target.lerp(goalTargetRef.current, step);
+      // Smooth critically-damped spring interpolation for camera angle snaps
+      const posFactor = 1 - Math.exp(-7.5 * dt);
+      const targetFactor = 1 - Math.exp(-8.0 * dt);
+      cam.position.lerp(goalPosRef.current, posFactor);
+      controls.target.lerp(goalTargetRef.current, targetFactor);
       controls.update();
 
       if (
-        camera.position.distanceTo(goalPosRef.current) < 0.04 &&
-        controls.target.distanceTo(goalTargetRef.current) < 0.03
+        cam.position.distanceTo(goalPosRef.current) < 0.03 &&
+        controls.target.distanceTo(goalTargetRef.current) < 0.02
       ) {
-        camera.position.copy(goalPosRef.current);
+        cam.position.copy(goalPosRef.current);
         controls.target.copy(goalTargetRef.current);
         controls.update();
         isAnimatingRef.current = false;
@@ -318,6 +418,8 @@ export default function Stand3DViewer({
   onModeChange,
 }: Stand3DViewerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const pointerTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [pointerInvalidateSignal, setPointerInvalidateSignal] = useState(0);
   const [activePreset, setActivePreset] = useState<StandViewPreset | null>(
     null
   );
@@ -362,6 +464,25 @@ export default function Stand3DViewer({
     setTransitionNonce((n) => n + 1);
   };
 
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isMobile) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    pointerTargetRef.current = {
+      x: THREE.MathUtils.clamp(nx, -1, 1),
+      y: THREE.MathUtils.clamp(ny, -1, 1),
+    };
+    setPointerInvalidateSignal((n) => n + 1);
+  };
+
+  const handlePointerLeave = () => {
+    if (isMobile) return;
+    pointerTargetRef.current = { x: 0, y: 0 };
+    setPointerInvalidateSignal((n) => n + 1);
+  };
+
   const MOBILE_SHORT_LABELS: Record<StandModeId, string> = {
     "google-review": "Google Review",
     payment: "Payment Stand",
@@ -372,7 +493,7 @@ export default function Stand3DViewer({
     <div className="relative flex h-[290px] w-full flex-col items-center justify-center sm:h-[420px] md:h-[480px]">
       <img
         src={currentStand.cardImage}
-        alt={currentStand.name}
+        alt={`${currentStand.name} — 6×4 inch NFC & QR counter stand by Tapto Bengaluru`}
         className="relative z-10 h-60 w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] sm:h-72"
       />
     </div>
@@ -381,7 +502,11 @@ export default function Stand3DViewer({
   return (
     <div ref={containerRef} className="flex w-full flex-col items-center">
       {/* 3D Canvas Viewport with Concentric NFC Pulse Rings Behind */}
-      <div className="relative flex h-[290px] w-full max-w-[560px] items-center justify-center sm:h-[420px] md:h-[480px]">
+      <div
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className="relative flex h-[290px] w-full max-w-[560px] items-center justify-center sm:h-[420px] md:h-[480px]"
+      >
         {/* 3 Concentric Expanding NFC Pulse Rings behind the 3D stand */}
         <div
           aria-hidden="true"
@@ -444,7 +569,13 @@ export default function Stand3DViewer({
                   color="#ffffff"
                 />
 
-                <StandMesh texturePath={currentStand.texturePath} />
+                <StandMesh
+                  texturePath={currentStand.texturePath}
+                  selectedMode={selectedMode}
+                  pointerTargetRef={pointerTargetRef}
+                  isMobile={isMobile}
+                  isVisible={isVisible}
+                />
 
                 <ContactShadows
                   position={[0, 0.002, 0]}
@@ -463,6 +594,7 @@ export default function Stand3DViewer({
                   isVisible={isVisible}
                   idleSpin={idleSpin}
                   isMobile={isMobile}
+                  pointerInvalidateSignal={pointerInvalidateSignal}
                   onUserInteractStart={() => setIdleSpin(false)}
                 />
               </Canvas>
@@ -471,33 +603,41 @@ export default function Stand3DViewer({
         </div>
       </div>
 
-      {/* Controls Row Below Stand: Single-Row Segmented Switcher + Camera Angles */}
-      <div className="relative z-20 mt-1 flex w-full flex-col items-center pb-1">
-        {/* Single-Row Segmented Pill Bar */}
-        <div className="grid w-full max-w-[440px] grid-cols-3 rounded-full border border-slate-200/80 bg-white p-1 text-[11px] font-semibold shadow-sm sm:text-sm">
+      {/* Controls Anchored at Bottom-Center of 3D Stage */}
+      <div className="relative z-20 -mt-2 flex w-full flex-col items-center pb-1">
+        {/* Compact Floating White Stand Switcher Pill */}
+        <div className="grid w-full max-w-[390px] grid-cols-3 rounded-full border border-slate-200/90 bg-white p-1 text-[11px] font-semibold shadow-[0_12px_30px_-10px_rgba(7,19,36,0.12)] sm:text-xs">
           {FLAGSHIP_STANDS.map((stand) => {
             const isSelected = stand.id === currentStand.id;
             return (
-              <button
+              <motion.button
                 key={stand.id}
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 onClick={() => onModeChange(stand.id)}
-                className={`flex min-h-[38px] cursor-pointer items-center justify-center truncate rounded-full px-2 py-1.5 transition-colors sm:min-h-[42px] sm:px-3 ${
+                className={`relative flex min-h-[36px] cursor-pointer items-center justify-center truncate rounded-full px-2 py-1.5 transition-colors sm:min-h-[38px] sm:px-3 ${
                   isSelected
-                    ? "bg-[#0066FF] text-white"
+                    ? "text-white"
                     : "text-[#071324]/75 hover:text-[#071324]"
                 }`}
               >
-                <span className="truncate">
+                {isSelected && (
+                  <motion.span
+                    layoutId="standModeActivePill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#0066FF]"
+                  />
+                )}
+                <span className="relative z-10 truncate">
                   {MOBILE_SHORT_LABELS[stand.id]}
                 </span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
 
-        {/* 3 Compact Angle Pills in Single Row */}
-        <div className="mt-2.5 flex justify-center gap-2 text-xs">
+        {/* Subtle Camera Angle Pills Directly Underneath */}
+        <div className="mt-2.5 flex justify-center gap-2 text-[11px]">
           {(
             [
               { id: "front", label: "Front" },
@@ -507,18 +647,19 @@ export default function Stand3DViewer({
           ).map((preset) => {
             const active = activePreset === preset.id && !idleSpin;
             return (
-              <button
+              <motion.button
                 key={preset.id}
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 onClick={() => handlePresetClick(preset.id)}
-                className={`cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors ${
+                className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
                   active
                     ? "border-[#071324] bg-[#071324] text-white"
-                    : "border-[#E2E8F0] bg-white text-[#071324]/75 hover:border-[#CBD5E1] hover:text-[#071324]"
+                    : "border-slate-200/90 bg-white text-[#071324]/70 hover:border-slate-300 hover:text-[#071324]"
                 }`}
               >
                 {preset.label}
-              </button>
+              </motion.button>
             );
           })}
         </div>

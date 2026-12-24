@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import { CUSTOM_GALLERY_IMAGES } from "@/lib/tapto-data";
 
@@ -14,7 +15,13 @@ export default function BespokeSection() {
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* Top Dark-Navy Architectural Feature Block + Spec Summary */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+        >
           {/* Dark Navy Feature Card */}
           <div className="flex flex-col justify-between rounded-[28px] bg-[#071324] p-7 text-white sm:p-10 lg:col-span-7">
             <div>
@@ -38,7 +45,7 @@ export default function BespokeSection() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 href="/order?product=custom"
-                className="swiss-btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
+                className="swiss-btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold active:scale-[0.97]"
               >
                 <span>Order Tapto Custom</span>
                 <ArrowRight className="h-4 w-4" />
@@ -87,14 +94,22 @@ export default function BespokeSection() {
               Custom Shapes &amp; Sizes • Pan-India Shipping from Bengaluru
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Clean 3-Column Visual Showcase Grid (Pure Images Only) */}
         <div className="mt-6 grid grid-cols-3 gap-2.5 sm:gap-6">
-          {CUSTOM_GALLERY_IMAGES.map((img) => (
-            <div
+          {CUSTOM_GALLERY_IMAGES.map((img, idx) => (
+            <motion.div
               key={img.src}
-              className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm sm:rounded-[28px]"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                duration: 0.4,
+                delay: idx * 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-transform duration-300 hover:-translate-y-1 sm:rounded-[28px]"
             >
               <Image
                 src={img.src}
@@ -104,7 +119,7 @@ export default function BespokeSection() {
                 sizes="(max-width: 768px) 33vw, 33vw"
                 className="object-cover"
               />
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
