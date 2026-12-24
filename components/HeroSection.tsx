@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { ArrowRight, Layers, Wifi } from "lucide-react";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import {
@@ -30,19 +31,9 @@ const FALLBACK_COLLAGE_IMAGES = [
   "/assets/clients/ikoi-stand.jpeg",
 ];
 
-interface HeroSectionProps {
-  selectedMode: StandModeId;
-  onModeChange: (mode: StandModeId) => void;
-  onOrderFlagship: () => void;
-  onExploreCustom: () => void;
-}
-
-export default function HeroSection({
-  selectedMode,
-  onModeChange,
-  onOrderFlagship,
-  onExploreCustom,
-}: HeroSectionProps) {
+export default function HeroSection() {
+  const [selectedMode, setSelectedMode] =
+    useState<StandModeId>("google-review");
   const [collageImages, setCollageImages] = useState<string[]>(
     FALLBACK_COLLAGE_IMAGES
   );
@@ -147,7 +138,7 @@ export default function HeroSection({
           </p>
         </div>
 
-        {/* Centerpiece Stage: Flanking Milestone Cards + 3D Stand (with TAPTO watermark centered behind stand) */}
+        {/* Centerpiece Stage: Flanking Milestone Cards + 3D Stand */}
         <div className="relative z-10 grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-6">
           {/* Desktop Left Floating Card: 500+ Stands Delivered */}
           <div className="hidden justify-start lg:col-span-3 lg:flex">
@@ -171,7 +162,7 @@ export default function HeroSection({
           <div className="lg:col-span-6">
             <Stand3DViewer
               selectedMode={selectedMode}
-              onModeChange={onModeChange}
+              onModeChange={setSelectedMode}
             />
           </div>
 
@@ -217,23 +208,21 @@ export default function HeroSection({
         </div>
 
         {/* Bottom CTA Row */}
-        <div className="relative z-10 mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={onOrderFlagship}
-            className="swiss-btn-primary inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-semibold sm:w-auto"
+        <div className="relative z-20 mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link
+            href="/order"
+            className="swiss-btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-semibold sm:w-auto"
           >
             <span>Order Flagship Stand</span>
             <ArrowRight className="h-4 w-4" />
-          </button>
+          </Link>
 
-          <button
-            type="button"
-            onClick={onExploreCustom}
-            className="swiss-btn-secondary inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold sm:w-auto"
+          <Link
+            href="/custom"
+            className="swiss-btn-secondary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold sm:w-auto"
           >
             <span>Explore Custom</span>
-          </button>
+          </Link>
         </div>
       </div>
     </section>

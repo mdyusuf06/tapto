@@ -2,32 +2,29 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { CUSTOM_GALLERY_IMAGES } from "@/lib/tapto-data";
 
-interface BespokeSectionProps {
-  onOrderCustom: () => void;
-}
-
-export default function BespokeSection({ onOrderCustom }: BespokeSectionProps) {
+export default function BespokeSection() {
   return (
     <section
       id="tapto-custom"
-      className="w-full scroll-mt-20 border-y border-[#E2E8F0] bg-[#F4F7FB] py-16"
+      className="w-full bg-[#F4F7FB] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* Top Dark-Navy Architectural Feature Block + Spec Summary */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Dark Navy Feature Card */}
-          <div className="flex flex-col justify-between rounded-[28px] bg-[#071324] p-8 text-white sm:p-10 lg:col-span-7">
+          <div className="flex flex-col justify-between rounded-[28px] bg-[#071324] p-7 text-white sm:p-10 lg:col-span-7">
             <div>
               <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 font-mono text-xs font-semibold tracking-wide text-[#93C5FD]">
                 Tapto Custom • Bespoke Hardware Studio
               </span>
 
-              <h2 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
+              <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
                 Tapto Custom — Bespoke Shapes, Menu Cards &amp; Acrylic Glass Cards.
-              </h2>
+              </h1>
 
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
                 Bespoke die-cut shapes, restaurant table menu stands, and transparent acrylic glass NFC cards built to any design, shape, size, or material—wood, metal, frosted glass, or cast acrylic, all NFC-enabled.
@@ -39,14 +36,13 @@ export default function BespokeSection({ onOrderCustom }: BespokeSectionProps) {
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={onOrderCustom}
-                className="swiss-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold"
+              <Link
+                href="/order?product=custom"
+                className="swiss-btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
               >
                 <span>Order Tapto Custom</span>
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </Link>
               <span className="font-mono text-xs text-white/60">
                 Includes bespoke CAD proof before production
               </span>
@@ -54,14 +50,14 @@ export default function BespokeSection({ onOrderCustom }: BespokeSectionProps) {
           </div>
 
           {/* Right Crisp White Specification Card */}
-          <div className="swiss-card flex flex-col justify-between rounded-[28px] p-8 lg:col-span-5">
+          <div className="swiss-card flex flex-col justify-between rounded-[28px] p-7 sm:p-8 lg:col-span-5">
             <div>
               <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#0066FF] uppercase">
                 Bespoke Capabilities
               </p>
-              <h3 className="mt-2 text-2xl font-extrabold text-[#071324]">
+              <h2 className="mt-2 text-2xl font-extrabold text-[#071324]">
                 Engineered Around Your Brand Identity
-              </h3>
+              </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#071324]/70">
                 Built for restaurants, hotels, luxury salons, and retail brands looking for signature custom hardware.
               </p>
@@ -72,7 +68,7 @@ export default function BespokeSection({ onOrderCustom }: BespokeSectionProps) {
                   "Restaurant Table Menu Cards & QR Tent Stands",
                   "Custom Die-Cut Brand Shapes & Logomark Silhouettes",
                   "Multi-branch individual QR & NFC link encoding",
-                  "Any dimensions, thickness, or finish to match interiors",
+                  "Any dimensions, thickness, or material (acrylic, wood, metal)",
                 ].map((item) => (
                   <li
                     key={item}

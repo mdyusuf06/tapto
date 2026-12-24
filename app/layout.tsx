@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import SiteShell from "@/components/SiteShell";
 
 export const metadata: Metadata = {
   title: "Tapto — Smart NFC & QR Counter Stands | Bengaluru",
@@ -22,7 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full bg-white text-[#071324] selection:bg-[#0066FF]/15 selection:text-[#071324]">
-        {children}
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

@@ -2,16 +2,17 @@
 
 import React, { useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Star } from "lucide-react";
 import { FLAGSHIP_STANDS, StandModeId } from "@/lib/tapto-data";
 
-interface FlagshipSectionProps {
-  onSelectStandForOrder: (standOrderValue: string, modeId: StandModeId) => void;
-}
+const ORDER_QUERY_MAP: Record<StandModeId, string> = {
+  "google-review": "google-review",
+  payment: "payment",
+  dual: "duo",
+};
 
-export default function FlagshipSection({
-  onSelectStandForOrder,
-}: FlagshipSectionProps) {
+export default function FlagshipSection() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -41,7 +42,7 @@ export default function FlagshipSection({
   return (
     <section
       id="stands"
-      className="mx-auto w-full max-w-[1320px] scroll-mt-20 px-4 py-12 sm:px-6 sm:py-14 lg:px-8"
+      className="mx-auto w-full max-w-[1320px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
     >
       {/* Editorial Section Header */}
       <div className="mb-8 flex flex-col justify-between gap-3 border-b border-[#E2E8F0] pb-5 md:mb-10 md:flex-row md:items-end md:pb-6">
@@ -49,9 +50,9 @@ export default function FlagshipSection({
           <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#0066FF] uppercase">
             Core Flagship Hardware
           </p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#071324] sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#071324] sm:text-4xl">
             Three Countertop Essentials
-          </h2>
+          </h1>
         </div>
         <p className="max-w-md text-xs leading-relaxed text-[#071324]/70 sm:text-sm">
           Precision 6&quot; × 4&quot; L-bend cast acrylic stands available for single-unit or multi-branch orders. Ready to tap out of the box.
@@ -66,6 +67,7 @@ export default function FlagshipSection({
       >
         {FLAGSHIP_STANDS.map((stand) => {
           const isNew = stand.badgeVariant === "newly-launched";
+          const productSlug = ORDER_QUERY_MAP[stand.id];
           return (
             <article
               key={stand.id}
@@ -103,25 +105,22 @@ export default function FlagshipSection({
                 <p className="mt-4 font-mono text-[11px] font-semibold text-[#0066FF] sm:mt-5">
                   {stand.dimensions}
                 </p>
-                <h3 className="mt-1 text-lg font-extrabold tracking-tight text-[#071324] sm:mt-1.5 sm:text-xl">
+                <h2 className="mt-1 text-lg font-extrabold tracking-tight text-[#071324] sm:mt-1.5 sm:text-xl">
                   {stand.name}
-                </h3>
+                </h2>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#071324]/70 sm:mt-2 sm:text-sm">
                   {stand.description}
                 </p>
               </div>
 
               <div className="mt-5 border-t border-[#E2E8F0] pt-4 sm:mt-6">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onSelectStandForOrder(stand.orderValue, stand.id)
-                  }
-                  className="swiss-btn-primary inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold sm:py-3"
+                <Link
+                  href={`/order?product=${productSlug}`}
+                  className="swiss-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold sm:py-3"
                 >
                   <span>Order This Stand</span>
                   <ArrowRight className="h-4 w-4" />
-                </button>
+                </Link>
               </div>
             </article>
           );
