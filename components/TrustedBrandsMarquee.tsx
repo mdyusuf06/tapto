@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 
 interface TrustedBrand {
   name: string;
@@ -35,33 +35,24 @@ const TRUSTED_BRANDS: TrustedBrand[] = [
   { name: "Mandi King", logo: "/logos/mandi-king.png" },
 ];
 
-function BrandLogoItem({ brand }: { brand: TrustedBrand }) {
-  const [hasError, setHasError] = useState(false);
-
-  return (
-    <div className="flex shrink-0 items-center justify-center border-r border-slate-200 px-5 sm:px-7">
-      {!hasError ? (
-        <img
-          src={brand.logo}
-          alt={brand.name}
-          decoding="async"
-          onError={() => setHasError(true)}
-          className="h-9 w-auto max-w-[140px] rounded-sm object-contain opacity-100 mix-blend-multiply transition-transform duration-300 hover:scale-105 sm:h-11"
-        />
-      ) : (
-        <span className="text-sm font-bold tracking-tight whitespace-nowrap text-[#071324] sm:text-base">
-          {brand.name}
-        </span>
-      )}
-    </div>
-  );
-}
-
 export default function TrustedBrandsMarquee({
   overlappingHero = true,
 }: {
   overlappingHero?: boolean;
 }) {
+  const [hiddenLogos, setHiddenLogos] = useState<Record<string, boolean>>({});
+
+  const visibleBrands = useMemo(
+    () => TRUSTED_BRANDS.filter((b) => !hiddenLogos[b.logo]),
+    [hiddenLogos]
+  );
+
+  const handleLogoError = (logoPath: string) => {
+    setHiddenLogos((prev) => (prev[logoPath] ? prev : { ...prev, [logoPath]: true }));
+  };
+
+  if (visibleBrands.length === 0) return null;
+
   return (
     <section
       aria-label="Trusted Partner Brands"
@@ -71,14 +62,17 @@ export default function TrustedBrandsMarquee({
           : "relative z-10 mx-auto w-full max-w-[1320px] px-4 pb-8 sm:px-6 lg:px-8"
       }
     >
-      <div className="flex items-center overflow-hidden rounded-[24px] border border-white bg-white/95 px-5 py-4 shadow-[0_12px_40px_-12px_rgba(0,102,255,0.10)]">
-        {/* Pinned Left Label */}
-        <div className="mr-5 shrink-0 border-r border-slate-200 pr-5 text-xs leading-snug font-bold text-[#071324] sm:text-sm">
-          Trusted by
-          <br />
-          200+ Businesses
-          <br />
-          Across Bangalore
+      <div className="flex flex-col items-stretch overflow-hidden rounded-[24px] border border-white bg-white/95 px-4 py-3.5 shadow-[0_12px_40px_-12px_rgba(0,102,255,0.10)] sm:flex-row sm:items-center sm:px-5 sm:py-4">
+        {/* Stacked Mobile Header -> Pinned Left Label on >= sm */}
+        <div className="mb-2.5 shrink-0 border-b border-slate-200 pb-2 text-center text-xs leading-snug font-bold text-[#071324] sm:mr-5 sm:mb-0 sm:border-r sm:border-b-0 sm:pr-5 sm:pb-0 sm:text-left sm:text-sm">
+          Trusted by{" "}
+          <span className="sm:hidden">200+ Businesses Across Bangalore</span>
+          <span className="hidden sm:inline">
+            <br />
+            200+ Businesses
+            <br />
+            Across Bangalore
+          </span>
         </div>
 
         {/* Slow Seamless Full-Color Infinite Brand Logo Marquee (65s) */}
@@ -86,15 +80,37 @@ export default function TrustedBrandsMarquee({
           <div className="animate-tapto-marquee hover:[animation-play-state:paused]">
             {/* Primary Logo Set */}
             <div className="flex items-center">
-              {TRUSTED_BRANDS.map((brand) => (
-                <BrandLogoItem key={`logo-a-${brand.name}`} brand={brand} />
+              {visibleBrands.map((brand) => (
+                <div
+                  key={`logo-a-${brand.name}`}
+                  className="flex shrink-0 items-center justify-center border-r border-slate-200 px-5 sm:px-7"
+                >
+                  <img
+                    src={brand.logo}
+                    alt={`${brand.name} — Tapto NFC & QR partner in Bengaluru`}
+                    decoding="async"
+                    onError={() => handleLogoError(brand.logo)}
+                    className="h-9 w-auto max-w-[140px] rounded-sm object-contain opacity-100 mix-blend-multiply transition-transform duration-300 hover:scale-105 sm:h-11"
+                  />
+                </div>
               ))}
             </div>
 
             {/* Duplicate Logo Set for Seamless Loop (aria-hidden) */}
             <div aria-hidden="true" className="flex items-center">
-              {TRUSTED_BRANDS.map((brand) => (
-                <BrandLogoItem key={`logo-b-${brand.name}`} brand={brand} />
+              {visibleBrands.map((brand) => (
+                <div
+                  key={`logo-b-${brand.name}`}
+                  className="flex shrink-0 items-center justify-center border-r border-slate-200 px-5 sm:px-7"
+                >
+                  <img
+                    src={brand.logo}
+                    alt=""
+                    decoding="async"
+                    onError={() => handleLogoError(brand.logo)}
+                    className="h-9 w-auto max-w-[140px] rounded-sm object-contain opacity-100 mix-blend-multiply transition-transform duration-300 hover:scale-105 sm:h-11"
+                  />
+                </div>
               ))}
             </div>
           </div>

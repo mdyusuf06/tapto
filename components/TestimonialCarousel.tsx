@@ -189,7 +189,7 @@ export default function TestimonialCarousel() {
                   whileTap={{ scale: 0.94 }}
                   aria-label="Previous client testimonial"
                   onClick={handlePrev}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:border-white hover:bg-white hover:text-[#061530]"
+                  className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:border-white hover:bg-white hover:text-[#061530]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </motion.button>
@@ -198,7 +198,7 @@ export default function TestimonialCarousel() {
                   whileTap={{ scale: 0.94 }}
                   aria-label="Next client testimonial"
                   onClick={handleNext}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:border-white hover:bg-white hover:text-[#061530]"
+                  className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:border-white hover:bg-white hover:text-[#061530]"
                 >
                   <ArrowRight className="h-4 w-4" />
                 </motion.button>

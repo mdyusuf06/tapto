@@ -11,9 +11,10 @@ export default function JsonLd() {
         "@type": ["Organization", "LocalBusiness"],
         "@id": organizationId,
         name: "Tapto",
+        alternateName: "Tapto NFC Solutions",
         url: "https://tapto.co.in",
-        logo: "https://tapto.co.in/assets/tapto-logo.jpg",
-        image: "https://tapto.co.in/assets/tapto-logo.jpg",
+        logo: "https://tapto.co.in/assets/tapto-logo.png",
+        image: "https://tapto.co.in/assets/tapto-logo.png",
         founder: {
           "@type": "Person",
           name: "V S Mohammed Yusuf",
@@ -25,11 +26,29 @@ export default function JsonLd() {
         address: {
           "@type": "PostalAddress",
           streetAddress: "Jayanagar",
-          addressLocality: "Bengaluru",
+          addressLocality: "Jayanagar, Bengaluru",
           addressRegion: "Karnataka",
           addressCountry: "IN",
         },
-        areaServed: ["Bengaluru", "Karnataka", "India"],
+        areaServed: [
+          "Indiranagar, Bengaluru",
+          "Jayanagar, Bengaluru",
+          "Koramangala, Bengaluru",
+          "HSR Layout, Bengaluru",
+          "JP Nagar, Bengaluru",
+          "Whitefield, Bengaluru",
+          "Kalyan Nagar, Bengaluru",
+          "MG Road, Bengaluru",
+          "Brigade Road, Bengaluru",
+          "Bengaluru",
+          "Karnataka",
+          "India",
+        ],
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          reviewCount: "200",
+        },
         description:
           "Custom NFC and QR Google Review stands, UPI payment stands, and bespoke acrylic NFC hardware serving 200+ cafes, salons, and retail businesses across Bengaluru and India.",
       },
@@ -47,6 +66,21 @@ export default function JsonLd() {
           "@id": organizationId,
         },
       })),
+      {
+        "@type": "Product",
+        name: "Tapto Custom (Bespoke Shape / Acrylic Card / Menu Stand)",
+        description:
+          "Custom-built NFC and QR counter stands, restaurant table menu cards, frosted acrylic glass NFC cards, wood, metal, and die-cut brand silhouettes crafted in Bengaluru.",
+        image: "https://tapto.co.in/assets/custom-1.jpg",
+        category: "NFC Hardware",
+        brand: {
+          "@type": "Brand",
+          name: "Tapto",
+        },
+        manufacturer: {
+          "@id": organizationId,
+        },
+      },
     ],
   };
 

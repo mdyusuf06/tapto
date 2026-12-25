@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import BespokeSection from "@/components/BespokeSection";
 
 export const metadata: Metadata = {
-  title: "Custom Orders — Bespoke NFC Hardware",
+  title: "Custom NFC Stands, Acrylic Glass Cards & Table Menu Stands",
   description:
-    "Bespoke NFC & QR hardware built to your exact design, shape, size, and material—acrylic glass cards, menu stands, wood, metal, and die-cut silhouettes.",
+    "Order Tapto Custom bespoke NFC hardware in Bengaluru & India—custom die-cut brand silhouettes, frosted acrylic glass NFC cards, wood, metal, and QR restaurant table menu stands.",
   alternates: {
     canonical: "https://tapto.co.in/custom",
   },

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import AboutSection from "@/components/AboutSection";
 
 export const metadata: Metadata = {
-  title: "About Us — Smart NFC Hardware | Bengaluru",
+  title: "About Tapto — Bengaluru Smart NFC & QR Hardware Story",
   description:
-    "Launched in October 2026 in Bengaluru by V S Mohammed Yusuf, Tapto powers 200+ venues with 500+ smart NFC & QR stands.",
+    "Founded in Bengaluru by V S Mohammed Yusuf in October 2026, Tapto powers 200+ cafes, salons, and retail venues with 500+ custom NFC & QR stands delivered across India.",
   alternates: {
     canonical: "https://tapto.co.in/about",
   },

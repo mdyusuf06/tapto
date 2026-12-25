@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import ClientGallery from "@/components/ClientGallery";
 
 export const metadata: Metadata = {
-  title: "Client Installations — Trusted Across Bengaluru",
+  title: "Client Installations Across Bengaluru & India",
   description:
-    "See Tapto smart NFC & QR stands deployed across 200+ cafes, salons, restaurants, and retail counters in Bengaluru.",
+    "Explore 200+ cafes, luxury salons, restaurants, and retail counters across Indiranagar, Jayanagar, Koramangala, HSR Layout, and Whitefield using Tapto smart NFC & QR stands.",
   alternates: {
     canonical: "https://tapto.co.in/clients",
   },

@@ -13,6 +13,7 @@ import React, {
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, OrbitControls, useTexture } from "@react-three/drei";
 import { motion } from "framer-motion";
+import { Zap } from "lucide-react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import {
@@ -43,24 +44,24 @@ interface CameraPose {
   target: [number, number, number];
 }
 
-// Initial crisp three-quarter front angle (~13°) keeping the full front artwork prominent and readable
+// Pulled-back camera (fov: 36) so the full 6"-tall L-bend stand occupies ~72% height with zero clipping
 const INITIAL_HERO_POSE: CameraPose = {
-  position: [2.15, 3.3, 9.1],
+  position: [2.1, 3.15, 11.9],
   target: [0, 2.75, 0.05],
 };
 
 const CAMERA_POSES: Record<StandViewPreset, CameraPose> = {
   front: {
-    position: [0.1, 3.35, 9.35],
+    position: [0.1, 3.15, 12.1],
     target: [0, 2.75, 0.1],
   },
   side: {
-    position: [9.4, 3.0, 0.4],
-    target: [0, 2.6, 0.05],
+    position: [12.0, 2.95, 0.4],
+    target: [0, 2.7, 0.05],
   },
   back: {
-    position: [0.4, 3.2, -9.4],
-    target: [0, 2.6, -0.1],
+    position: [0.4, 3.1, -12.0],
+    target: [0, 2.7, -0.1],
   },
 };
 
@@ -214,7 +215,6 @@ function StandMesh({
     const dt = Math.min(delta, 0.05);
     let needsMoreFrames = false;
 
-    // Subtle damped spring transition when switching stand models
     const spring = modeSpringRef.current;
     if (Math.abs(spring.yawOffset) > 0.0008 || Math.abs(spring.velocity) > 0.0008) {
       const stiffness = 140;
@@ -228,7 +228,6 @@ function StandMesh({
       spring.velocity = 0;
     }
 
-    // Subtle idle float & mouse-tilt response on desktop (max ±4°)
     const targetTiltX = isMobile
       ? 0
       : -pointerTargetRef.current.y * MAX_POINTER_TILT_RAD;
@@ -254,9 +253,8 @@ function StandMesh({
     group.rotation.x = nextRotX;
     group.rotation.y = nextRotY;
 
-    // Gentle floating breathing amplitude only when desktop/idle
     if (!isMobile) {
-      const targetFloatY = Math.sin(state.clock.elapsedTime * 1.4) * 0.035;
+      const targetFloatY = Math.sin(state.clock.elapsedTime * 1.4) * 0.025;
       group.position.y = THREE.MathUtils.damp(group.position.y, targetFloatY, 5, dt);
     }
 
@@ -315,7 +313,6 @@ interface DemandCameraRigProps {
   transitionNonce: number;
   isVisible: boolean;
   idleSpin: boolean;
-  isMobile: boolean;
   pointerInvalidateSignal: number;
   onUserInteractStart: () => void;
 }
@@ -325,7 +322,6 @@ function DemandCameraRig({
   transitionNonce,
   isVisible,
   idleSpin,
-  isMobile,
   pointerInvalidateSignal,
   onUserInteractStart,
 }: DemandCameraRigProps) {
@@ -359,7 +355,6 @@ function DemandCameraRig({
     const cam = state.camera;
 
     if (isAnimatingRef.current) {
-      // Smooth critically-damped spring interpolation for camera angle snaps
       const posFactor = 1 - Math.exp(-7.5 * dt);
       const targetFactor = 1 - Math.exp(-8.0 * dt);
       cam.position.lerp(goalPosRef.current, posFactor);
@@ -391,14 +386,12 @@ function DemandCameraRig({
       ref={controlsRef}
       makeDefault
       target={INITIAL_HERO_POSE.target}
-      enableZoom={!isMobile}
+      enableZoom={false}
       enablePan={false}
       touches={{
         ONE: THREE.TOUCH.ROTATE,
-        TWO: THREE.TOUCH.DOLLY_ROTATE,
+        TWO: THREE.TOUCH.ROTATE,
       }}
-      minDistance={6.8}
-      maxDistance={15.5}
       minPolarAngle={0.35}
       maxPolarAngle={Math.PI / 2 + 0.06}
       enableDamping
@@ -425,9 +418,7 @@ export default function Stand3DViewer({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pointerTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const [pointerInvalidateSignal, setPointerInvalidateSignal] = useState(0);
-  const [activePreset, setActivePreset] = useState<StandViewPreset | null>(
-    null
-  );
+  const [activePreset, setActivePreset] = useState<StandViewPreset>("front");
   const [transitionNonce, setTransitionNonce] = useState(0);
   const [idleSpin, setIdleSpin] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
@@ -439,7 +430,6 @@ export default function Stand3DViewer({
     [selectedMode]
   );
 
-  // Detect mobile viewport for touch-scroll safety
   useEffect(() => {
     if (typeof window === "undefined") return;
     const mq = window.matchMedia("(max-width: 767px)");
@@ -449,7 +439,6 @@ export default function Stand3DViewer({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Pause frameloop invalidations completely when scrolled out of viewport
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -495,42 +484,46 @@ export default function Stand3DViewer({
   };
 
   const fallbackUI = (
-    <div className="relative flex h-[340px] w-full flex-col items-center justify-center sm:h-[450px] md:h-[520px]">
+    <div className="relative flex h-[300px] w-full flex-col items-center justify-center sm:h-[460px] lg:h-[500px]">
       <img
         src={currentStand.cardImage}
         alt={`${currentStand.name} — 6×4 inch NFC & QR counter stand by Tapto Bengaluru`}
-        className="relative z-10 h-64 w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] sm:h-80"
+        className="relative z-10 h-60 w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] sm:h-80"
       />
     </div>
   );
 
   return (
     <div ref={containerRef} className="flex w-full flex-col items-center">
-      {/* 3D Canvas Viewport with Concentric NFC Pulse Rings Behind */}
+      {/* Studio Pedestal Stage Wrapper */}
       <div
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className="relative flex h-[340px] w-full max-w-[580px] items-center justify-center sm:h-[450px] md:h-[520px]"
+        className="relative flex h-[300px] w-full max-w-[580px] items-center justify-center overflow-visible pt-4 pb-3 sm:h-[460px] sm:pt-6 sm:pb-4 lg:h-[500px]"
       >
-        {/* 3 Concentric Expanding NFC Pulse Rings behind the 3D stand */}
+        {/* 3 Centered Translucent Concentric Circles Behind Stand */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+          className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-visible"
         >
-          <span
-            className="tapto-pulse-ring absolute h-44 w-44 rounded-full border-2 border-[#0066FF]/15 sm:h-72 sm:w-72"
-            style={{ animationDelay: "0s" }}
-          />
-          <span
-            className="tapto-pulse-ring absolute h-44 w-44 rounded-full border-2 border-[#0066FF]/15 sm:h-72 sm:w-72"
-            style={{ animationDelay: "1.2s" }}
-          />
-          <span
-            className="tapto-pulse-ring absolute h-44 w-44 rounded-full border-2 border-[#0066FF]/15 sm:h-72 sm:w-72"
-            style={{ animationDelay: "2.4s" }}
-          />
+          <div className="absolute h-[230px] w-[230px] rounded-full border border-[#0066FF]/[0.09] bg-gradient-to-b from-white/55 to-transparent sm:h-[300px] sm:w-[300px]" />
+          <div className="absolute h-[300px] w-[300px] rounded-full border border-[#0066FF]/[0.09] bg-gradient-to-b from-white/55 to-transparent sm:h-[410px] sm:w-[410px]" />
+          <div className="hidden rounded-full border border-[#0066FF]/[0.09] bg-gradient-to-b from-white/55 to-transparent sm:block sm:h-[500px] sm:w-[500px] lg:h-[520px] lg:w-[520px]" />
         </div>
 
+        {/* Elliptical 3D-Styled White Studio Pedestal Disc Beneath Stand Base */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2 left-1/2 z-[5] h-[46px] w-[260px] -translate-x-1/2 rounded-[100%] border border-white bg-gradient-to-b from-[#FFFFFF] via-[#EEF3FA] to-[#D6E0EE] shadow-[0_24px_50px_-14px_rgba(7,19,36,0.18)] sm:bottom-5 sm:h-[72px] sm:w-[440px] lg:w-[460px]"
+        />
+
+        {/* Single Floating "NFC Tap & Scan" Pill on Right Side of Stand */}
+        <div className="pointer-events-none absolute top-[40%] right-1 z-20 inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#071324] shadow-md sm:top-[44%] sm:right-6 sm:px-3.5 sm:py-1.5 sm:text-xs">
+          <Zap className="h-3 w-3 fill-amber-400 text-amber-500 sm:h-3.5 sm:w-3.5" />
+          <span>NFC Tap &amp; Scan</span>
+        </div>
+
+        {/* 3D Canvas */}
         <div className="relative z-10 h-full w-full">
           <WebGLErrorBoundary fallback={fallbackUI}>
             <Suspense
@@ -545,7 +538,7 @@ export default function Stand3DViewer({
                 dpr={[1, 1.5]}
                 camera={{
                   position: INITIAL_HERO_POSE.position,
-                  fov: 38,
+                  fov: 36,
                   near: 0.1,
                   far: 50,
                 }}
@@ -557,7 +550,7 @@ export default function Stand3DViewer({
                 }}
                 style={{ touchAction: isMobile ? "pan-y" : "none" }}
               >
-                <ambientLight intensity={1.6} color="#ffffff" />
+                <ambientLight intensity={1.65} color="#ffffff" />
                 <directionalLight
                   position={[4, 6, 6]}
                   intensity={1.8}
@@ -565,7 +558,7 @@ export default function Stand3DViewer({
                 />
                 <directionalLight
                   position={[-4, 3, 4]}
-                  intensity={0.9}
+                  intensity={0.95}
                   color="#eef6ff"
                 />
                 <directionalLight
@@ -584,9 +577,9 @@ export default function Stand3DViewer({
 
                 <ContactShadows
                   position={[0, 0.002, 0]}
-                  opacity={0.28}
-                  scale={12}
-                  blur={2.2}
+                  opacity={0.26}
+                  scale={11}
+                  blur={2.1}
                   far={7}
                   resolution={256}
                   frames={1}
@@ -598,7 +591,6 @@ export default function Stand3DViewer({
                   transitionNonce={transitionNonce}
                   isVisible={isVisible}
                   idleSpin={idleSpin}
-                  isMobile={isMobile}
                   pointerInvalidateSignal={pointerInvalidateSignal}
                   onUserInteractStart={() => setIdleSpin(false)}
                 />
@@ -608,10 +600,10 @@ export default function Stand3DViewer({
         </div>
       </div>
 
-      {/* Controls Anchored at Bottom-Center of 3D Stage */}
-      <div className="relative z-20 mt-3 flex w-full flex-col items-center pb-1">
-        {/* Compact Floating White Stand Switcher Pill */}
-        <div className="grid w-full max-w-[390px] grid-cols-3 rounded-full border border-slate-200/90 bg-white p-1 text-[11px] font-semibold shadow-[0_12px_30px_-10px_rgba(7,19,36,0.12)] sm:text-xs">
+      {/* Two Compact Switcher Pills Centered Below Pedestal */}
+      <div className="relative z-20 mt-2 flex flex-col items-center gap-2">
+        {/* Row 1: Google Review | Payment Stand | Tapto Duo */}
+        <div className="grid w-full max-w-[390px] grid-cols-3 rounded-full border border-slate-200/80 bg-white/95 p-1 text-[11px] font-semibold shadow-md sm:text-xs">
           {FLAGSHIP_STANDS.map((stand) => {
             const isSelected = stand.id === currentStand.id;
             return (
@@ -620,17 +612,17 @@ export default function Stand3DViewer({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onModeChange(stand.id)}
-                className={`relative flex min-h-[36px] cursor-pointer items-center justify-center truncate rounded-full px-2 py-1.5 transition-colors sm:min-h-[38px] sm:px-3 ${
+                className={`relative flex min-h-[44px] cursor-pointer items-center justify-center truncate rounded-full px-2 py-1.5 transition-colors sm:px-3.5 ${
                   isSelected
-                    ? "text-white"
-                    : "text-[#071324]/75 hover:text-[#071324]"
+                    ? "text-[#0066FF]"
+                    : "text-[#071324]/70 hover:text-[#071324]"
                 }`}
               >
                 {isSelected && (
                   <motion.span
                     layoutId="standModeActivePill"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#0066FF]"
+                    className="absolute inset-0 rounded-full border border-slate-200/80 bg-white shadow-sm"
                   />
                 )}
                 <span className="relative z-10 truncate">
@@ -641,8 +633,8 @@ export default function Stand3DViewer({
           })}
         </div>
 
-        {/* Subtle Camera Angle Pills Directly Underneath */}
-        <div className="mt-2.5 flex justify-center gap-2 text-[11px]">
+        {/* Row 2: Front | Side | Back */}
+        <div className="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-white/90 p-1 text-[11px] shadow-xs">
           {(
             [
               { id: "front", label: "Front" },
@@ -657,10 +649,10 @@ export default function Stand3DViewer({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => handlePresetClick(preset.id)}
-                className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                className={`cursor-pointer rounded-full px-3 py-1 font-medium transition-all ${
                   active
-                    ? "border-[#071324] bg-[#071324] text-white"
-                    : "border-slate-200/90 bg-white text-[#071324]/70 hover:border-slate-300 hover:text-[#071324]"
+                    ? "border border-slate-200/80 bg-white font-semibold text-[#071324] shadow-xs"
+                    : "text-[#071324]/70 hover:text-[#071324]"
                 }`}
               >
                 {preset.label}
