@@ -5,13 +5,73 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Star } from "lucide-react";
-import { FLAGSHIP_STANDS, StandModeId } from "@/lib/tapto-data";
 
-const ORDER_QUERY_MAP: Record<StandModeId, string> = {
-  "google-review": "google-review",
-  payment: "payment",
-  dual: "duo",
-};
+interface StandCardConfig {
+  id: string;
+  productSlug: string;
+  dimensionLabel: string;
+  title: string;
+  description: string;
+  features: string[];
+  image: string;
+  badge: string;
+  badgeVariant: "gold" | "blue";
+  borderVariant: "default" | "highlight-blue" | "highlight-gold";
+}
+
+const STAND_CARDS: StandCardConfig[] = [
+  {
+    id: "google-review",
+    productSlug: "google-review",
+    dimensionLabel: '6" H × 4" W · L-Bend Acrylic',
+    title: "Tapto's Google Review Stand",
+    description:
+      "Turn happy walk-in customers into 5-star Google reviews in seconds. Powered by embedded NTAG215 NFC.",
+    features: [
+      "⚡ Instant NTAG215 Tap",
+      "📱 Dynamic QR Backup",
+      "⭐ 5-Star Review Prompt",
+    ],
+    image: "/assets/google-review-3d.png",
+    badge: "Best Selling",
+    badgeVariant: "gold",
+    borderVariant: "default",
+  },
+  {
+    id: "payment",
+    productSlug: "payment",
+    dimensionLabel: '6" H × 4" W · L-Bend Acrylic',
+    title: "Tapto's Payment Stand",
+    description:
+      "Built-in NFC tap paired with high-contrast dynamic UPI QR code. Zero battery, zero monthly fees.",
+    features: [
+      "💸 GPay, PhonePe & Paytm",
+      "🔋 Zero Batteries Ever",
+      "✨ High-Contrast QR",
+    ],
+    image: "/assets/payment-stand-3d.png",
+    badge: "Newly Launched",
+    badgeVariant: "blue",
+    borderVariant: "highlight-blue",
+  },
+  {
+    id: "dual",
+    productSlug: "duo",
+    dimensionLabel: '6" H × 4" W · L-Bend Acrylic',
+    title: "Tapto Duo (Google Review + Instagram)",
+    description:
+      "Dual-action counter stand engineered to grow reviews and followers on two fronts at once.",
+    features: [
+      "📸 Reviews + IG Followers",
+      "👆 Tap or Scan Magic",
+      "🎨 Custom Brand Logo",
+    ],
+    image: "/assets/duo-stand-3d.png",
+    badge: "Best Selling",
+    badgeVariant: "gold",
+    borderVariant: "highlight-gold",
+  },
+];
 
 export default function FlagshipSection() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -23,7 +83,7 @@ export default function FlagshipSection() {
     const firstChild = el.firstElementChild as HTMLElement | null;
     const cardWidth = firstChild ? firstChild.offsetWidth + 16 : 300;
     const idx = Math.round(el.scrollLeft / cardWidth);
-    setActiveSlide(Math.max(0, Math.min(FLAGSHIP_STANDS.length - 1, idx)));
+    setActiveSlide(Math.max(0, Math.min(STAND_CARDS.length - 1, idx)));
   };
 
   const scrollToSlide = (idx: number) => {
@@ -42,7 +102,7 @@ export default function FlagshipSection() {
   return (
     <section
       id="stands"
-      className="mx-auto w-full max-w-[1320px] px-4 py-8 sm:px-6 md:py-16 lg:px-8"
+      className="mx-auto w-full max-w-[1320px] px-4 pt-6 sm:px-6 md:pt-14 lg:px-8"
     >
       {/* Editorial Section Header */}
       <motion.div
@@ -63,18 +123,26 @@ export default function FlagshipSection() {
         </p>
       </motion.div>
 
-      {/* Mobile Swipeable Card Carousel / Desktop 3-Column Grid */}
+      {/* Mobile Swipe Carousel / Desktop 3-Column Grid */}
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 md:mx-0 md:grid md:grid-cols-3 md:gap-7 md:overflow-visible md:px-0 md:pb-0"
+        className="mobile-carousel -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-3 md:gap-7 md:overflow-visible md:px-0 md:pb-0"
       >
-        {FLAGSHIP_STANDS.map((stand, idx) => {
-          const isNew = stand.badgeVariant === "newly-launched";
-          const productSlug = ORDER_QUERY_MAP[stand.id];
+        {STAND_CARDS.map((card, idx) => {
+          const isBlue = card.borderVariant === "highlight-blue";
+          const isGold = card.borderVariant === "highlight-gold";
+          const isNew = card.badgeVariant === "blue";
+
+          const cardBorderClass = isBlue
+            ? "border-2 border-[#0066FF] shadow-[0_18px_45px_-12px_rgba(0,102,255,0.18)]"
+            : isGold
+              ? "border border-[#F2C94C]/60 shadow-[0_14px_40px_-15px_rgba(7,19,36,0.08)]"
+              : "border border-slate-200/80 shadow-[0_14px_40px_-15px_rgba(7,19,36,0.08)]";
+
           return (
-            <motion.article
-              key={stand.id}
+            <motion.div
+              key={card.id}
               initial={{ y: 12 }}
               animate={{ y: 0 }}
               transition={{
@@ -82,74 +150,83 @@ export default function FlagshipSection() {
                 delay: idx * 0.06,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="group flex min-w-[84vw] shrink-0 snap-center flex-col justify-between rounded-[24px] border border-white bg-white/95 p-4 shadow-[0_16px_45px_-15px_rgba(0,102,255,0.12)] transition-all duration-300 hover:-translate-y-1.5 sm:min-w-[60vw] md:min-w-0 md:rounded-[28px] md:p-6"
+              className={`group flex w-[86vw] max-w-[360px] min-w-0 shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[24px] bg-white/95 p-4 transition-transform duration-300 hover:-translate-y-1 sm:p-5 md:w-auto md:max-w-none ${cardBorderClass}`}
             >
-              <div>
-                {/* Soft-Blue Studio Preview Stage (Compact on Mobile) */}
-                <div className="relative flex h-[210px] w-full items-center justify-center rounded-2xl bg-gradient-to-b from-[#F4F8FF] to-[#E6F0FF] p-4 md:h-auto md:aspect-square md:p-6">
+              <div className="w-full min-w-0">
+                {/* Image Stage */}
+                <div className="relative mb-4 flex h-[210px] w-full items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-b from-[#F5F8FC] to-[#E9EFF7] p-4 sm:h-[240px] md:h-auto md:aspect-[4/3.6]">
                   <Image
-                    src={stand.cardImage}
-                    alt={`${stand.name} — 6×4 inch L-bend acrylic NFC and QR counter stand by Tapto Bengaluru`}
+                    src={card.image}
+                    alt={`${card.title} — 6×4 inch L-bend acrylic NFC and QR counter stand by Tapto Bengaluru`}
                     width={540}
                     height={540}
-                    className="h-full w-full object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] transition-transform duration-300 group-hover:scale-105"
+                    className="max-h-full w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] transition-transform duration-300 group-hover:scale-105"
                   />
-                  {stand.badge && (
-                    <span
-                      className={`absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider uppercase md:top-3.5 md:left-3.5 md:px-3 ${
-                        isNew
-                          ? "bg-[#0066FF] text-white shadow-sm"
-                          : "border border-amber-400/40 bg-amber-500/15 text-amber-800"
-                      }`}
-                    >
-                      {isNew ? (
-                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-                      ) : (
-                        <Star className="h-3 w-3 fill-amber-500 text-amber-600" />
-                      )}
-                      <span>{stand.badge}</span>
-                    </span>
-                  )}
+                  <span
+                    className={`absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider uppercase ${
+                      isNew
+                        ? "bg-[#0066FF] text-white shadow-sm"
+                        : "border border-amber-400/40 bg-amber-500/15 text-amber-800"
+                    }`}
+                  >
+                    {isNew ? (
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                    ) : (
+                      <Star className="h-3 w-3 fill-amber-500 text-amber-600" />
+                    )}
+                    <span>{card.badge}</span>
+                  </span>
                 </div>
 
-                <p className="mt-3.5 font-mono text-[10px] font-semibold text-[#0066FF] md:mt-5 md:text-[11px]">
-                  {stand.dimensions}
+                {/* Wrapped Text Block */}
+                <p className="mb-1 w-full min-w-0 text-[11px] font-bold whitespace-normal break-words text-[#0066FF]">
+                  {card.dimensionLabel}
                 </p>
-                <h2 className="mt-1 text-lg font-extrabold tracking-tight text-[#071324] md:mt-1.5 md:text-xl">
-                  {stand.name}
+                <h2 className="w-full min-w-0 text-lg font-extrabold tracking-tight whitespace-normal break-words text-[#071324] sm:text-xl">
+                  {card.title}
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 md:mt-2 md:text-sm">
-                  {stand.description}
+                <p className="mt-1.5 w-full min-w-0 text-xs leading-relaxed whitespace-normal break-words text-slate-600 sm:text-sm">
+                  {card.description}
                 </p>
+
+                {/* Feature List */}
+                <ul className="mt-3.5 w-full min-w-0 space-y-1.5">
+                  {card.features.map((feat) => (
+                    <li
+                      key={feat}
+                      className="w-full min-w-0 text-xs font-medium whitespace-normal break-words text-[#071324]/80 sm:text-[13px]"
+                    >
+                      {feat}
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              <div className="mt-4 border-t border-slate-100 pt-4 md:mt-6 md:pt-5">
+              <div className="mt-5 w-full min-w-0 pt-2">
                 <Link
-                  href={`/order?product=${productSlug}`}
-                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#0066FF] px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#0066FF]/20 transition-all hover:bg-[#0052CC] active:scale-[0.97] md:min-h-[48px] md:py-3"
+                  href={`/order?product=${card.productSlug}`}
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0066FF] px-6 py-3 text-sm font-semibold text-white shadow-md shadow-[#0066FF]/20 transition-all hover:bg-[#0052CC] active:scale-[0.97]"
                 >
                   <span>Order This Stand</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
-            </motion.article>
+            </motion.div>
           );
         })}
       </div>
 
       {/* Mobile Swipe Indicator Dots */}
-      <div className="mt-1 mb-6 flex flex-col items-center gap-2 md:hidden">
+      <div className="mt-2 flex flex-col items-center gap-1.5 md:hidden">
         <div className="flex items-center justify-center gap-2">
-          {FLAGSHIP_STANDS.map((stand, idx) => (
+          {STAND_CARDS.map((card, idx) => (
             <button
-              key={stand.id}
+              key={card.id}
               type="button"
-              aria-label={`View ${stand.name}`}
+              aria-label={`View ${card.title}`}
               onClick={() => scrollToSlide(idx)}
               className={`h-2 cursor-pointer rounded-full transition-all ${
-                activeSlide === idx
-                  ? "w-6 bg-[#0066FF]"
-                  : "w-2 bg-slate-300"
+                activeSlide === idx ? "w-6 bg-[#0066FF]" : "w-2 bg-slate-300"
               }`}
             />
           ))}
@@ -157,6 +234,25 @@ export default function FlagshipSection() {
         <p className="font-mono text-[11px] font-medium text-slate-500">
           Swipe to explore all 3 stands →
         </p>
+      </div>
+
+      {/* Bottom Horizontal Trust Pill Bar */}
+      <div className="mx-auto mt-8 flex max-w-5xl flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-2xl border border-slate-200/80 bg-white/90 px-5 py-3.5 text-xs text-slate-600 shadow-[0_8px_30px_rgba(0,102,255,0.05)] sm:text-[13px] md:rounded-full">
+        <span className="font-medium">
+          🔋 <strong className="font-semibold text-[#071324]">Zero Batteries</strong> — Works forever
+        </span>
+        <span className="hidden text-slate-300 md:inline">·</span>
+        <span className="font-medium">
+          ⚡ <strong className="font-semibold text-[#071324]">Instant Tap</strong> — No apps needed
+        </span>
+        <span className="hidden text-slate-300 md:inline">·</span>
+        <span className="font-medium">
+          🎨 <strong className="font-semibold text-[#071324]">Custom Branded</strong> — Your logo &amp; colors
+        </span>
+        <span className="hidden text-slate-300 md:inline">·</span>
+        <span className="font-medium">
+          🚀 <strong className="font-semibold text-[#071324]">Bulk Ready</strong> — Multi-branch savings
+        </span>
       </div>
     </section>
   );

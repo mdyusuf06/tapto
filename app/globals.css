@@ -127,11 +127,13 @@ body {
   animation-play-state: paused;
 }
 
-.no-scrollbar::-webkit-scrollbar {
+.no-scrollbar::-webkit-scrollbar,
+.mobile-carousel::-webkit-scrollbar {
   display: none;
 }
 
-.no-scrollbar {
+.no-scrollbar,
+.mobile-carousel {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }

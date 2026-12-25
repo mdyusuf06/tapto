@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function StandsPage() {
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen pb-28 md:pb-20">
       <FlagshipSection />
     </main>
   );
