@@ -39,29 +39,29 @@ export default function ContactPage() {
     );
 
   return (
-    <main className="min-h-screen py-12 sm:py-16">
+    <main className="min-h-screen pt-6 pb-28 md:pt-14 md:pb-20">
       <section className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white bg-white/95 px-4 py-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-[#0066FF] uppercase shadow-xs">
+        <div className="mb-6 text-center md:mb-10">
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3.5 py-1 font-mono text-[10px] font-bold tracking-[0.14em] text-[#0066FF] uppercase shadow-xs md:text-[11px]">
             CONTACT TAPTO • BENGALURU
           </span>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#071324] sm:text-5xl">
+          <h1 className="mt-3 text-[28px] leading-tight font-extrabold tracking-tight text-[#071324] sm:text-5xl md:mt-4">
             Let&apos;s Equip Your Counter.
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600 sm:text-base">
+          <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600 sm:text-base md:mt-3">
             Message us directly on WhatsApp, reach out via email or Instagram, or configure a stand order online.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-          {/* Left Dark Navy Card */}
-          <div className="relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-[#061530] p-8 text-white shadow-xl lg:col-span-5">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-8">
+          {/* Left Compact Dark Navy Card */}
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-[24px] bg-[#061530] p-5 text-white shadow-lg md:rounded-[28px] md:p-8 lg:col-span-5">
             {/* Subtle Cobalt Arc Decoration */}
             <svg
               aria-hidden="true"
               viewBox="0 0 240 240"
               fill="none"
-              className="pointer-events-none absolute -right-8 -bottom-8 h-[220px] w-[220px] opacity-20 select-none"
+              className="pointer-events-none absolute -right-8 -bottom-8 h-[200px] w-[200px] opacity-20 select-none md:h-[220px] md:w-[220px]"
             >
               <path
                 d="M190 40C130 90 130 160 190 210"
@@ -78,31 +78,31 @@ export default function ContactPage() {
             </svg>
 
             <div className="relative z-10">
-              <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#60A5FA] uppercase">
+              <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#60A5FA] uppercase">
                 Direct Channels
               </p>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <h2 className="mt-1.5 text-xl font-extrabold tracking-tight sm:text-3xl">
                 Bengaluru Production Studio
               </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-blue-100/80">
-                Fast local dispatch across Bengaluru and pan-India courier shipping for cafes, salons, restaurants, and retail chains.
+              <p className="mt-2 text-[13px] leading-relaxed text-blue-100/80 md:text-sm">
+                Fast local dispatch across Bengaluru and pan-India shipping for cafes, salons, and retail chains.
               </p>
 
-              <div className="mt-7 space-y-4">
+              <div className="mt-5 space-y-2.5 md:mt-6 md:space-y-3">
                 <a
                   href={directChatUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[56px] items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 transition-colors hover:bg-white/15"
+                  className="flex min-h-[48px] items-center gap-3.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 transition-colors hover:bg-white/15"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0066FF] text-white">
-                    <MessageCircle className="h-5 w-5" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0066FF] text-white">
+                    <MessageCircle className="h-4 w-4" />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="font-mono text-[10px] font-semibold tracking-wider text-blue-200 uppercase">
-                      WhatsApp Direct
+                      WhatsApp
                     </p>
-                    <p className="mt-0.5 font-mono text-sm font-bold text-white sm:text-base">
+                    <p className="truncate font-mono text-sm font-bold text-white">
                       +91 63603 70631
                     </p>
                   </div>
@@ -110,16 +110,16 @@ export default function ContactPage() {
 
                 <a
                   href="mailto:taptonfcsolutions@gmail.com"
-                  className="flex min-h-[56px] items-center gap-4 rounded-2xl border border-white/15 bg-white/5 p-4 transition-colors hover:bg-white/10"
+                  className="flex min-h-[48px] items-center gap-3.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 transition-colors hover:bg-white/10"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#60A5FA]">
-                    <Mail className="h-5 w-5" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#60A5FA]">
+                    <Mail className="h-4 w-4" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="font-mono text-[10px] font-semibold tracking-wider text-blue-200 uppercase">
                       Email
                     </p>
-                    <p className="mt-0.5 truncate text-sm font-bold text-white">
+                    <p className="truncate text-sm font-bold text-white">
                       taptonfcsolutions@gmail.com
                     </p>
                   </div>
@@ -129,30 +129,30 @@ export default function ContactPage() {
                   href="https://www.instagram.com/taptonfcsolutions/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[56px] items-center gap-4 rounded-2xl border border-white/15 bg-white/5 p-4 transition-colors hover:bg-white/10"
+                  className="flex min-h-[48px] items-center gap-3.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 transition-colors hover:bg-white/10"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#60A5FA]">
-                    <InstagramIcon className="h-5 w-5" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#60A5FA]">
+                    <InstagramIcon className="h-4 w-4" />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="font-mono text-[10px] font-semibold tracking-wider text-blue-200 uppercase">
                       Instagram
                     </p>
-                    <p className="mt-0.5 text-sm font-bold text-white">
+                    <p className="truncate text-sm font-bold text-white">
                       @taptonfcsolutions
                     </p>
                   </div>
                 </a>
 
-                <div className="flex min-h-[56px] items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#60A5FA]">
-                    <MapPin className="h-5 w-5" />
+                <div className="flex min-h-[48px] items-center gap-3.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#60A5FA]">
+                    <MapPin className="h-4 w-4" />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="font-mono text-[10px] font-semibold tracking-wider text-blue-200 uppercase">
                       Studio Location
                     </p>
-                    <p className="mt-0.5 text-sm font-bold text-white">
+                    <p className="truncate text-sm font-bold text-white">
                       Jayanagar, Bengaluru, Karnataka
                     </p>
                   </div>
@@ -160,10 +160,10 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="relative z-10 mt-7 border-t border-white/10 pt-5">
+            <div className="relative z-10 mt-5 border-t border-white/10 pt-4 md:mt-6 md:pt-5">
               <Link
                 href="/order"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#0066FF] shadow-md transition-all hover:bg-blue-50"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-bold text-[#0066FF] shadow-md transition-all hover:bg-blue-50"
               >
                 <span>Open Stand Configurator</span>
                 <ArrowRight className="h-4 w-4" />
