@@ -11,7 +11,7 @@ import React, {
   useState,
 } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, OrbitControls, useTexture } from "@react-three/drei";
+import { Center, ContactShadows, OrbitControls, useTexture } from "@react-three/drei";
 import { motion } from "framer-motion";
 import { Zap } from "lucide-react";
 import * as THREE from "three";
@@ -44,24 +44,24 @@ interface CameraPose {
   target: [number, number, number];
 }
 
-// Pulled-back camera (fov: 36) so the full 6"-tall L-bend stand occupies ~72% height with zero clipping
+// Centered at origin [0, 0, 0] with fov: 36 so the full stand sits squarely on the pedestal from frame 1
 const INITIAL_HERO_POSE: CameraPose = {
-  position: [2.1, 3.15, 11.9],
-  target: [0, 2.75, 0.05],
+  position: [0.6, 0.15, 5.2],
+  target: [0, 0, 0],
 };
 
 const CAMERA_POSES: Record<StandViewPreset, CameraPose> = {
   front: {
-    position: [0.1, 3.15, 12.1],
-    target: [0, 2.75, 0.1],
+    position: [0.05, 0.15, 5.25],
+    target: [0, 0, 0],
   },
   side: {
-    position: [12.0, 2.95, 0.4],
-    target: [0, 2.7, 0.05],
+    position: [5.2, 0.15, 0.2],
+    target: [0, 0, 0],
   },
   back: {
-    position: [0.4, 3.1, -12.0],
-    target: [0, 2.7, -0.1],
+    position: [0.2, 0.15, -5.2],
+    target: [0, 0, 0],
   },
 };
 
@@ -217,7 +217,7 @@ function StandMesh({
     };
   }, [geometry]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const group = groupRef.current;
     if (!group || !isVisible) return;
 
@@ -267,57 +267,56 @@ function StandMesh({
     group.rotation.x = nextRotX;
     group.rotation.y = nextRotY;
 
-    if (!isMobile) {
-      const targetFloatY = Math.sin(state.clock.elapsedTime * 1.4) * 0.025;
-      group.position.y = THREE.MathUtils.damp(group.position.y, targetFloatY, 5, dt);
-    }
-
     if (needsMoreFrames) {
       invalidate();
     }
   });
 
   return (
-    <group ref={groupRef}>
-      {/* Pure Bright White Cast Acrylic Body (L-Bend) */}
-      <mesh geometry={geometry} castShadow receiveShadow>
-        <meshStandardMaterial
-          color="#ffffff"
-          roughness={0.18}
-          metalness={0.02}
-          emissive="#ffffff"
-          emissiveIntensity={0.08}
-        />
-      </mesh>
+    <group ref={groupRef} position={[0, 0, 0]} scale={0.45}>
+      <Center>
+        <group>
+          {/* Pure Bright White Cast Acrylic Body (L-Bend) */}
+          <mesh geometry={geometry} castShadow receiveShadow>
+            <meshStandardMaterial
+              color="#ffffff"
+              roughness={0.18}
+              metalness={0.02}
+              emissive="#ffffff"
+              emissiveIntensity={0.08}
+            />
+          </mesh>
 
-      {/* Front Graphic Plane (2:3 exact 4x6 face) */}
-      <group position={frontAnchor} rotation={[-TILT_RAD, 0, 0]}>
-        <mesh position={[0, STAND_HEIGHT / 2, 0.014]}>
-          <planeGeometry args={[STAND_WIDTH - 0.02, STAND_HEIGHT - 0.02]} />
-          <meshStandardMaterial
-            map={frontTexture}
-            roughness={0.35}
-            metalness={0.0}
-          />
-        </mesh>
-      </group>
+          {/* Front Graphic Plane (2:3 exact 4x6 face) */}
+          <group position={frontAnchor} rotation={[-TILT_RAD, 0, 0]}>
+            <mesh position={[0, STAND_HEIGHT / 2, 0.014]}>
+              <planeGeometry args={[STAND_WIDTH - 0.02, STAND_HEIGHT - 0.02]} />
+              <meshStandardMaterial
+                map={frontTexture}
+                roughness={0.35}
+                metalness={0.0}
+              />
+            </mesh>
+          </group>
 
-      {/* Reverse Side: Subtle Translucent Ghosted Imprint on Glossy White Acrylic */}
-      <group position={backAnchor} rotation={[-TILT_RAD, 0, 0]}>
-        <mesh
-          position={[0, backFaceHeight / 2, -0.014]}
-          rotation={[0, Math.PI, 0]}
-          scale={[-1, 1, 1]}
-        >
-          <planeGeometry args={[STAND_WIDTH - 0.04, backFaceHeight - 0.04]} />
-          <meshBasicMaterial
-            map={frontTexture}
-            transparent
-            opacity={0.075}
-            depthWrite={false}
-          />
-        </mesh>
-      </group>
+          {/* Reverse Side: Subtle Translucent Ghosted Imprint on Glossy White Acrylic */}
+          <group position={backAnchor} rotation={[-TILT_RAD, 0, 0]}>
+            <mesh
+              position={[0, backFaceHeight / 2, -0.014]}
+              rotation={[0, Math.PI, 0]}
+              scale={[-1, 1, 1]}
+            >
+              <planeGeometry args={[STAND_WIDTH - 0.04, backFaceHeight - 0.04]} />
+              <meshBasicMaterial
+                map={frontTexture}
+                transparent
+                opacity={0.075}
+                depthWrite={false}
+              />
+            </mesh>
+          </group>
+        </group>
+      </Center>
     </group>
   );
 }
@@ -358,15 +357,14 @@ function DemandCameraRig({
     invalidate();
   }, [activePreset, transitionNonce, invalidate]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     if (!isVisible) return;
     const controls = controlsRef.current;
     if (!controls) return;
 
-    const dt = Math.min(delta, 0.05);
-    const cam = state.camera;
-
     if (isAnimatingRef.current) {
+      const dt = Math.min(delta, 0.05);
+      const cam = controls.object;
       const posFactor = 1 - Math.exp(-7.5 * dt);
       const targetFactor = 1 - Math.exp(-8.0 * dt);
       cam.position.lerp(goalPosRef.current, posFactor);
@@ -374,7 +372,7 @@ function DemandCameraRig({
       controls.update();
 
       if (
-        cam.position.distanceTo(goalPosRef.current) < 0.03 &&
+        cam.position.distanceTo(goalPosRef.current) < 0.02 &&
         controls.target.distanceTo(goalTargetRef.current) < 0.02
       ) {
         cam.position.copy(goalPosRef.current);
@@ -384,7 +382,6 @@ function DemandCameraRig({
       } else {
         invalidate();
       }
-      return;
     }
   });
 
@@ -393,15 +390,16 @@ function DemandCameraRig({
       ref={controlsRef}
       makeDefault
       enabled={isInteractive}
-      target={INITIAL_HERO_POSE.target}
+      enableRotate={isInteractive}
+      target={[0, 0, 0]}
       enableZoom={false}
       enablePan={false}
       touches={{
         ONE: THREE.TOUCH.ROTATE,
         TWO: THREE.TOUCH.ROTATE,
       }}
-      minPolarAngle={0.35}
-      maxPolarAngle={Math.PI / 2 + 0.06}
+      minPolarAngle={Math.PI / 3}
+      maxPolarAngle={Math.PI / 1.85}
       enableDamping
       dampingFactor={0.08}
       autoRotate={false}
@@ -525,7 +523,7 @@ export default function Stand3DViewer({
         }}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className={`relative mt-2 flex h-[250px] w-full max-w-[580px] items-center justify-center overflow-visible rounded-[28px] pt-2 pb-2 transition-shadow sm:h-[340px] md:mt-0 md:h-[460px] md:pt-6 md:pb-4 lg:h-[500px] ${
+        className={`relative mt-2 flex h-[380px] w-full max-w-[580px] items-center justify-center rounded-[28px] pt-2 pb-2 transition-shadow sm:h-[440px] md:mt-0 lg:h-[480px] ${
           isInteractive
             ? "bg-[#0066FF]/[0.02] ring-2 ring-[#0066FF]/35"
             : "cursor-pointer"
@@ -544,7 +542,7 @@ export default function Stand3DViewer({
         {/* Elliptical 3D-Styled White Studio Pedestal Disc Beneath Stand Base */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-1 left-1/2 z-[5] h-[38px] w-[230px] -translate-x-1/2 rounded-[100%] border border-white bg-gradient-to-b from-[#FFFFFF] via-[#EEF3FA] to-[#D6E0EE] shadow-[0_24px_50px_-14px_rgba(7,19,36,0.18)] md:bottom-5 md:h-[68px] md:w-[440px] lg:h-[72px] lg:w-[460px]"
+          className="pointer-events-none absolute bottom-3 left-1/2 z-[5] h-[44px] w-[260px] -translate-x-1/2 rounded-[100%] border border-white bg-gradient-to-b from-[#FFFFFF] via-[#EEF3FA] to-[#D6E0EE] shadow-[0_24px_50px_-14px_rgba(7,19,36,0.18)] md:bottom-5 md:h-[68px] md:w-[440px] lg:h-[72px] lg:w-[460px]"
         />
 
         {/* Single Floating "NFC Tap & Scan" Pill on Right Side of Stand */}
@@ -581,10 +579,13 @@ export default function Stand3DViewer({
                 gl={{
                   antialias: true,
                   alpha: true,
+                  powerPreference: "high-performance",
                   toneMapping: THREE.NoToneMapping,
                   outputColorSpace: THREE.SRGBColorSpace,
                 }}
                 style={{
+                  width: "100%",
+                  height: "100%",
                   touchAction: isInteractive ? "none" : "pan-y",
                   pointerEvents: isInteractive ? "auto" : "none",
                 }}
@@ -616,11 +617,11 @@ export default function Stand3DViewer({
                 />
 
                 <ContactShadows
-                  position={[0, 0.002, 0]}
+                  position={[0, -1.34, 0]}
                   opacity={0.26}
-                  scale={11}
+                  scale={5.4}
                   blur={2.1}
-                  far={7}
+                  far={3.5}
                   resolution={256}
                   frames={1}
                   color="#071324"
