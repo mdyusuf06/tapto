@@ -159,6 +159,7 @@ interface StandMeshProps {
   pointerTargetRef: React.MutableRefObject<{ x: number; y: number }>;
   isMobile: boolean;
   isVisible: boolean;
+  isInteractive: boolean;
 }
 
 function StandMesh({
@@ -167,12 +168,14 @@ function StandMesh({
   pointerTargetRef,
   isMobile,
   isVisible,
+  isInteractive,
 }: StandMeshProps) {
   const loadedTexture = useTexture(texturePath);
   const groupRef = useRef<THREE.Group | null>(null);
   const { invalidate } = useThree();
   const modeSpringRef = useRef({ yawOffset: 0, velocity: 0 });
   const prevModeRef = useRef<StandModeId>(selectedMode);
+  const idlePhaseRef = useRef(0);
 
   const frontTexture = useMemo(() => {
     const tex = loadedTexture.clone();
@@ -196,6 +199,12 @@ function StandMesh({
       invalidate();
     }
   }, [selectedMode, invalidate]);
+
+  useEffect(() => {
+    if (!isInteractive && isVisible) {
+      invalidate();
+    }
+  }, [isInteractive, isVisible, invalidate]);
 
   const { geometry, frontAnchor, backAnchor, backFaceHeight } = useMemo(
     () => buildExactLStandGeometry(),
@@ -228,24 +237,29 @@ function StandMesh({
       spring.velocity = 0;
     }
 
-    const targetTiltX = isMobile
-      ? 0
-      : -pointerTargetRef.current.y * MAX_POINTER_TILT_RAD;
-    const targetTiltY = isMobile
-      ? 0
-      : pointerTargetRef.current.x * MAX_POINTER_TILT_RAD;
+    const targetTiltX =
+      isMobile || isInteractive
+        ? 0
+        : -pointerTargetRef.current.y * MAX_POINTER_TILT_RAD;
+    const targetTiltY =
+      isMobile || isInteractive
+        ? 0
+        : pointerTargetRef.current.x * MAX_POINTER_TILT_RAD;
 
+    let idleOscillationY = 0;
+    if (!isInteractive) {
+      idlePhaseRef.current += dt * 0.72;
+      idleOscillationY = Math.sin(idlePhaseRef.current) * 0.24;
+      needsMoreFrames = true;
+    }
+
+    const goalRotY = targetTiltY + spring.yawOffset + idleOscillationY;
     const nextRotX = THREE.MathUtils.damp(group.rotation.x, targetTiltX, 6.5, dt);
-    const nextRotY = THREE.MathUtils.damp(
-      group.rotation.y,
-      targetTiltY + spring.yawOffset,
-      7.0,
-      dt
-    );
+    const nextRotY = THREE.MathUtils.damp(group.rotation.y, goalRotY, 7.0, dt);
 
     if (
       Math.abs(nextRotX - targetTiltX) > 0.0005 ||
-      Math.abs(nextRotY - (targetTiltY + spring.yawOffset)) > 0.0005
+      Math.abs(nextRotY - goalRotY) > 0.0005
     ) {
       needsMoreFrames = true;
     }
@@ -312,18 +326,16 @@ interface DemandCameraRigProps {
   activePreset: StandViewPreset | null;
   transitionNonce: number;
   isVisible: boolean;
-  idleSpin: boolean;
+  isInteractive: boolean;
   pointerInvalidateSignal: number;
-  onUserInteractStart: () => void;
 }
 
 function DemandCameraRig({
   activePreset,
   transitionNonce,
   isVisible,
-  idleSpin,
+  isInteractive,
   pointerInvalidateSignal,
-  onUserInteractStart,
 }: DemandCameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const { invalidate } = useThree();
@@ -374,17 +386,13 @@ function DemandCameraRig({
       }
       return;
     }
-
-    if (idleSpin) {
-      controls.update();
-      invalidate();
-    }
   });
 
   return (
     <OrbitControls
       ref={controlsRef}
       makeDefault
+      enabled={isInteractive}
       target={INITIAL_HERO_POSE.target}
       enableZoom={false}
       enablePan={false}
@@ -396,11 +404,9 @@ function DemandCameraRig({
       maxPolarAngle={Math.PI / 2 + 0.06}
       enableDamping
       dampingFactor={0.08}
-      autoRotate={idleSpin && isVisible}
-      autoRotateSpeed={0.9}
+      autoRotate={false}
       onStart={() => {
         isAnimatingRef.current = false;
-        onUserInteractStart();
       }}
     />
   );
@@ -416,11 +422,12 @@ export default function Stand3DViewer({
   onModeChange,
 }: Stand3DViewerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const pointerTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const [pointerInvalidateSignal, setPointerInvalidateSignal] = useState(0);
   const [activePreset, setActivePreset] = useState<StandViewPreset>("front");
   const [transitionNonce, setTransitionNonce] = useState(0);
-  const [idleSpin, setIdleSpin] = useState(false);
+  const [isInteractive, setIsInteractive] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -429,6 +436,22 @@ export default function Stand3DViewer({
       FLAGSHIP_STANDS.find((s) => s.id === selectedMode) ?? FLAGSHIP_STANDS[0],
     [selectedMode]
   );
+
+  useEffect(() => {
+    if (!isInteractive) return;
+    const handlePointerDownOutside = (event: PointerEvent) => {
+      if (
+        stageRef.current &&
+        !stageRef.current.contains(event.target as Node)
+      ) {
+        setIsInteractive(false);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDownOutside);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDownOutside);
+    };
+  }, [isInteractive]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -453,7 +476,6 @@ export default function Stand3DViewer({
   }, []);
 
   const handlePresetClick = (preset: StandViewPreset) => {
-    setIdleSpin(false);
     setActivePreset(preset);
     setTransitionNonce((n) => n + 1);
   };
@@ -497,9 +519,17 @@ export default function Stand3DViewer({
     <div ref={containerRef} className="flex w-full flex-col items-center">
       {/* Studio Pedestal Stage Wrapper */}
       <div
+        ref={stageRef}
+        onClick={() => {
+          if (!isInteractive) setIsInteractive(true);
+        }}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className="relative mt-2 flex h-[250px] w-full max-w-[580px] items-center justify-center overflow-visible pt-2 pb-2 sm:h-[340px] md:mt-0 md:h-[460px] md:pt-6 md:pb-4 lg:h-[500px]"
+        className={`relative mt-2 flex h-[250px] w-full max-w-[580px] items-center justify-center overflow-visible rounded-[28px] pt-2 pb-2 transition-shadow sm:h-[340px] md:mt-0 md:h-[460px] md:pt-6 md:pb-4 lg:h-[500px] ${
+          isInteractive
+            ? "bg-[#0066FF]/[0.02] ring-2 ring-[#0066FF]/35"
+            : "cursor-pointer"
+        }`}
       >
         {/* 3 Centered Translucent Concentric Circles Behind Stand */}
         <div
@@ -524,7 +554,13 @@ export default function Stand3DViewer({
         </div>
 
         {/* 3D Canvas */}
-        <div className="relative z-10 h-full w-full">
+        <div
+          className={`relative z-10 h-full w-full ${
+            isInteractive
+              ? "pointer-events-auto cursor-grab active:cursor-grabbing"
+              : "pointer-events-none"
+          }`}
+        >
           <WebGLErrorBoundary fallback={fallbackUI}>
             <Suspense
               fallback={
@@ -548,7 +584,10 @@ export default function Stand3DViewer({
                   toneMapping: THREE.NoToneMapping,
                   outputColorSpace: THREE.SRGBColorSpace,
                 }}
-                style={{ touchAction: isMobile ? "pan-y" : "none" }}
+                style={{
+                  touchAction: isInteractive ? "none" : "pan-y",
+                  pointerEvents: isInteractive ? "auto" : "none",
+                }}
               >
                 <ambientLight intensity={1.65} color="#ffffff" />
                 <directionalLight
@@ -573,6 +612,7 @@ export default function Stand3DViewer({
                   pointerTargetRef={pointerTargetRef}
                   isMobile={isMobile}
                   isVisible={isVisible}
+                  isInteractive={isInteractive}
                 />
 
                 <ContactShadows
@@ -590,14 +630,31 @@ export default function Stand3DViewer({
                   activePreset={activePreset}
                   transitionNonce={transitionNonce}
                   isVisible={isVisible}
-                  idleSpin={idleSpin}
+                  isInteractive={isInteractive}
                   pointerInvalidateSignal={pointerInvalidateSignal}
-                  onUserInteractStart={() => setIdleSpin(false)}
                 />
               </Canvas>
             </Suspense>
           </WebGLErrorBoundary>
         </div>
+
+        {/* Click-to-Interact Corner Cue */}
+        {isInteractive ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsInteractive(false);
+            }}
+            className="absolute right-2 bottom-2 z-20 cursor-pointer rounded-full border border-[#0066FF] bg-[#0066FF] px-3 py-1 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0052CC] md:right-5 md:bottom-4"
+          >
+            Tap outside to scroll
+          </button>
+        ) : (
+          <span className="pointer-events-none absolute right-2 bottom-2 z-20 rounded-full border border-slate-200/80 bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#071324] shadow-sm md:right-5 md:bottom-4">
+            Tap to rotate 3D
+          </span>
+        )}
       </div>
 
       {/* Two Compact Switcher Pills Centered Below Pedestal */}
@@ -642,7 +699,7 @@ export default function Stand3DViewer({
               { id: "back", label: "Back" },
             ] as { id: StandViewPreset; label: string }[]
           ).map((preset) => {
-            const active = activePreset === preset.id && !idleSpin;
+            const active = activePreset === preset.id;
             return (
               <motion.button
                 key={preset.id}

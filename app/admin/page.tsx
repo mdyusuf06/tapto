@@ -4,12 +4,11 @@ import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowDown,
   ArrowLeft,
-  ArrowUp,
   Check,
   Crop,
   Edit3,
+  GripVertical,
   Images,
   Loader2,
   Lock,
@@ -108,6 +107,8 @@ export default function AdminPage() {
   );
   const [queuedPhotos, setQueuedPhotos] = useState<QueuedPhoto[]>([]);
   const [isDragging, setIsDragging] = useState(false);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   // Active Crop Modal State
   const [cropTarget, setCropTarget] = useState<CropTarget | null>(null);
@@ -450,13 +451,61 @@ export default function AdminPage() {
     }
   };
 
-  const handleMove = async (index: number, direction: -1 | 1) => {
-    const targetIndex = index + direction;
-    if (targetIndex < 0 || targetIndex >= clients.length) return;
+  const commitReorder = async (fromIndex: number, toIndex: number) => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= clients.length ||
+      toIndex >= clients.length
+    ) {
+      return;
+    }
     const copy = [...clients];
-    const [moved] = copy.splice(index, 1);
-    copy.splice(targetIndex, 0, moved);
+    const [moved] = copy.splice(fromIndex, 1);
+    copy.splice(toIndex, 0, moved);
     await syncListUpdate(copy);
+  };
+
+  const startTouchDrag = (
+    e: React.PointerEvent<HTMLElement>,
+    startIdx: number
+  ) => {
+    if (e.pointerType === "mouse" || editingId !== null) return;
+    e.preventDefault();
+    setDraggedIndex(startIdx);
+    setDragOverIndex(startIdx);
+    let latestTargetIdx = startIdx;
+
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      const el = document.elementFromPoint(
+        moveEvent.clientX,
+        moveEvent.clientY
+      );
+      const row = el?.closest<HTMLElement>("[data-client-index]");
+      if (row?.dataset.clientIndex !== undefined) {
+        const hoveredIdx = Number(row.dataset.clientIndex);
+        if (!Number.isNaN(hoveredIdx)) {
+          latestTargetIdx = hoveredIdx;
+          setDragOverIndex(hoveredIdx);
+        }
+      }
+    };
+
+    const handlePointerEnd = () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerEnd);
+      window.removeEventListener("pointercancel", handlePointerEnd);
+      void commitReorder(startIdx, latestTargetIdx);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, {
+      passive: false,
+    });
+    window.addEventListener("pointerup", handlePointerEnd);
+    window.addEventListener("pointercancel", handlePointerEnd);
   };
 
   const handleDelete = async (id: string) => {
@@ -972,7 +1021,7 @@ export default function AdminPage() {
                   Live Gallery Manager
                 </h2>
                 <p className="mt-0.5 text-xs text-[#071324]/60">
-                  {clients.length} brands live • Click Edit to crop or add multiple photos to any brand
+                  {clients.length} brands live • Drag handle to reorder • Click Edit to crop or add photos
                 </p>
               </div>
               <Link
@@ -992,13 +1041,63 @@ export default function AdminPage() {
                     : [client.image];
                 const isData = brandPhotos[0]?.startsWith("data:");
 
+                const isBeingDragged = draggedIndex === idx;
+                const isDropTarget =
+                  dragOverIndex === idx &&
+                  draggedIndex !== null &&
+                  draggedIndex !== idx;
+
                 return (
                   <div
                     key={client.id}
-                    className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
+                    data-client-index={idx}
+                    draggable={!isEditing}
+                    onDragStart={(e) => {
+                      if (isEditing) {
+                        e.preventDefault();
+                        return;
+                      }
+                      setDraggedIndex(idx);
+                      setDragOverIndex(idx);
+                      e.dataTransfer.effectAllowed = "move";
+                      e.dataTransfer.setData("text/plain", client.id);
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      if (dragOverIndex !== idx) {
+                        setDragOverIndex(idx);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (draggedIndex !== null) {
+                        void commitReorder(draggedIndex, idx);
+                      }
+                    }}
+                    onDragEnd={() => {
+                      setDraggedIndex(null);
+                      setDragOverIndex(null);
+                    }}
+                    className={`rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 transition-all ${
+                      isBeingDragged
+                        ? "scale-[0.99] opacity-50 ring-2 ring-[#0066FF]/40"
+                        : ""
+                    } ${isDropTarget ? "border-t-4 border-t-[#0066FF]" : ""}`}
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center gap-2.5 sm:gap-3.5">
+                        {!isEditing && (
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Drag to reorder ${client.companyName}`}
+                            title="Drag to reorder"
+                            onPointerDown={(e) => startTouchDrag(e, idx)}
+                            className="shrink-0 touch-none cursor-grab p-1 text-slate-400 transition-colors hover:text-[#0066FF] active:cursor-grabbing"
+                          >
+                            <GripVertical className="h-4 w-4" />
+                          </div>
+                        )}
                         <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
                           {isData ? (
                             <img
@@ -1121,24 +1220,6 @@ export default function AdminPage() {
                           </>
                         ) : (
                           <>
-                            <button
-                              type="button"
-                              disabled={idx === 0}
-                              onClick={() => handleMove(idx, -1)}
-                              title="Move up"
-                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#071324]/70 disabled:opacity-35"
-                            >
-                              <ArrowUp className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={idx === clients.length - 1}
-                              onClick={() => handleMove(idx, 1)}
-                              title="Move down"
-                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#071324]/70 disabled:opacity-35"
-                            >
-                              <ArrowDown className="h-3.5 w-3.5" />
-                            </button>
                             <button
                               type="button"
                               onClick={() => startEdit(client)}

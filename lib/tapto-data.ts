@@ -96,6 +96,10 @@ export const CUSTOM_GALLERY_IMAGES = [
     src: "/assets/custom-3.jpg",
     alt: "Custom branded NFC smart business card",
   },
+  {
+    src: "/assets/custom-4.jpg",
+    alt: "Custom square NFC and QR café table menu card for Kora.Blr",
+  },
 ] as const;
 
 export const CLIENT_CATEGORIES: ClientCategory[] = [

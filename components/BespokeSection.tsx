@@ -123,8 +123,8 @@ export default function BespokeSection() {
           </div>
         </motion.div>
 
-        {/* Bottom 3-Column Visual Gallery: Smooth Horizontal Swipe Carousel on Mobile / 3-Col Grid on Desktop */}
-        <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 md:mx-0 md:mt-8 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
+        {/* Bottom 4-Column Visual Gallery: Smooth Horizontal Swipe Carousel on Mobile / Responsive Grid on Desktop */}
+        <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 md:mx-0 md:mt-8 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
           {CUSTOM_GALLERY_IMAGES.map((img, idx) => (
             <motion.button
               key={img.src}
@@ -146,7 +146,7 @@ export default function BespokeSection() {
                 alt={img.alt}
                 fill
                 loading="lazy"
-                sizes="(max-width: 768px) 82vw, 33vw"
+                sizes="(max-width: 768px) 82vw, (max-width: 1024px) 50vw, 25vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
               />
             </motion.button>
