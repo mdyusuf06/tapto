@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Star } from "lucide-react";
@@ -53,6 +53,44 @@ const TESTIMONIALS: TestimonialItem[] = [
       "Super clean countertop footprint that looks great beside our coffee bar and turns happy walk-ins into instant 5-star Google reviews.",
     image: "/assets/clients/client-6.jpeg",
   },
+  {
+    id: "toni-and-guy",
+    brand: "Toni & Guy Essensuals Jayanagar",
+    location: "Jayanagar, Bengaluru",
+    standModel: "Tapto Duo (Google Review + Instagram)",
+    quote:
+      "Having a sleek Tapto Duo stand right at the checkout desk makes it effortless for clients to leave a 5-star Google review and follow our salon updates before they walk out.",
+    image: "/assets/clients/client-2.jpeg",
+  },
+  {
+    id: "play-salon",
+    brand: "Play Salon Indiranagar",
+    location: "Indiranagar, Bengaluru",
+    standModel: "Tapto Custom + Tapto Duo Stands",
+    quote:
+      "Our custom-branded Tapto stands match the luxury vibe of our salon desk and turn every happy appointment into instant reviews and Instagram followers.",
+    image: "/assets/clients/client-1.jpeg",
+  },
+  {
+    id: "cut-style-salon",
+    brand: "Cut&Style Salon",
+    location: "Bengaluru",
+    standModel: "Tapto Duo (Google Review + Instagram)",
+    quote:
+      "No awkward asking for reviews anymore—our guests just tap their phone after a haircut and leave feedback in seconds.",
+    image:
+      "https://hdyzoytmnbjlmxodjhoi.supabase.co/storage/v1/object/public/client-stands/cut-style-salon-1798207949778-1.jpg",
+  },
+  {
+    id: "pizzaa-chef",
+    brand: "Pizzaa Chef",
+    location: "Bengaluru",
+    standModel: "Tapto Duo (Google Review + Instagram)",
+    quote:
+      "During busy dinner hours, customers love how fast the tap-to-review stand is. Super clean, zero maintenance, and looks sharp on the counter.",
+    image:
+      "https://hdyzoytmnbjlmxodjhoi.supabase.co/storage/v1/object/public/client-stands/pizzaa-chef-1798208320235-1.jpg",
+  },
 ];
 
 export default function TestimonialCarousel({
@@ -61,7 +99,16 @@ export default function TestimonialCarousel({
   className?: string;
 }) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
   const current = TESTIMONIALS[activeIdx];
+
+  useEffect(() => {
+    if (isHovered) return;
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % TESTIMONIALS.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [isHovered]);
 
   const handlePrev = () => {
     setActiveIdx((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
@@ -81,6 +128,8 @@ export default function TestimonialCarousel({
         whileInView={{ y: 0 }}
         viewport={{ once: true, amount: "some" }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         className="rounded-[28px] bg-[#061530] p-6 text-white shadow-xl sm:p-10"
       >
         <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
@@ -160,8 +209,8 @@ export default function TestimonialCarousel({
             </div>
 
             {/* Bottom Controls: Pagination Dots + Circular Outlined Arrow Buttons */}
-            <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
-              <div className="flex items-center gap-2">
+            <div className="mt-6 flex items-center justify-between gap-3 border-t border-white/10 pt-5">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 {TESTIMONIALS.map((item, idx) => {
                   const isActive = idx === activeIdx;
                   return (
@@ -170,10 +219,10 @@ export default function TestimonialCarousel({
                       type="button"
                       aria-label={`View quote from ${item.brand}`}
                       onClick={() => setActiveIdx(idx)}
-                      className={`h-2.5 cursor-pointer rounded-full transition-all ${
+                      className={`h-2 cursor-pointer rounded-full transition-all sm:h-2.5 ${
                         isActive
-                          ? "w-7 bg-[#0066FF]"
-                          : "w-2.5 bg-white/25 hover:bg-white/45"
+                          ? "w-6 bg-[#0066FF] sm:w-7"
+                          : "w-2 bg-white/25 hover:bg-white/45 sm:w-2.5"
                       }`}
                     />
                   );

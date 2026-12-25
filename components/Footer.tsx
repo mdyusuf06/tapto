@@ -64,7 +64,7 @@ export default function Footer() {
             Follow Us
           </span>
           <a
-            href="https://www.instagram.com/taptonfcsolutions/"
+            href="https://www.instagram.com/tapto.co.in?knvt=NjNyOXViMnVrdGpr"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Tapto on Instagram"

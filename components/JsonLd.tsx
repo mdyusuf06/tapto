@@ -22,7 +22,7 @@ export default function JsonLd() {
         foundingDate: "2026-10",
         telephone: "+91-63603-70631",
         email: "taptonfcsolutions@gmail.com",
-        sameAs: ["https://www.instagram.com/taptonfcsolutions/"],
+        sameAs: ["https://www.instagram.com/tapto.co.in?knvt=NjNyOXViMnVrdGpr"],
         address: {
           "@type": "PostalAddress",
           streetAddress: "Jayanagar",

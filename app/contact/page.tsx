@@ -25,7 +25,7 @@ function InstagramIcon({ className }: { className?: string }) {
 export const metadata: Metadata = {
   title: "Contact Us — Bengaluru Studio & WhatsApp",
   description:
-    "Reach Tapto in Jayanagar, Bengaluru (+91 63603 70631, taptonfcsolutions@gmail.com) via WhatsApp, email, or Instagram (@taptonfcsolutions).",
+    "Reach Tapto in Jayanagar, Bengaluru (+91 63603 70631, taptonfcsolutions@gmail.com) via WhatsApp, email, or Instagram (@tapto.co.in).",
   alternates: {
     canonical: "https://tapto.co.in/contact",
   },
@@ -126,7 +126,7 @@ export default function ContactPage() {
                 </a>
 
                 <a
-                  href="https://www.instagram.com/taptonfcsolutions/"
+                  href="https://www.instagram.com/tapto.co.in?knvt=NjNyOXViMnVrdGpr"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-[48px] items-center gap-3.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 transition-colors hover:bg-white/10"
@@ -139,7 +139,7 @@ export default function ContactPage() {
                       Instagram
                     </p>
                     <p className="truncate text-sm font-bold text-white">
-                      @taptonfcsolutions
+                      @tapto.co.in
                     </p>
                   </div>
                 </a>
