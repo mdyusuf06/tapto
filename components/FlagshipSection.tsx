@@ -1,264 +1,162 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  BatteryCharging,
-  Building2,
-  Check,
-  Palette,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
+import { FLAGSHIP_STANDS, StandModeId } from "@/lib/tapto-data";
 
-interface StandCardConfig {
-  id: string;
-  productSlug: string;
-  badgeText: string;
-  badgeType: "best" | "new";
-  highlighted?: boolean;
-  dimensions: string;
-  title: string;
-  description: string;
-  features: string[];
-  image: string;
-}
-
-const STAND_CARDS: StandCardConfig[] = [
-  {
-    id: "google-review",
-    productSlug: "google-review",
-    badgeText: "★ BEST SELLING",
-    badgeType: "best",
-    dimensions: '6" H × 4" W · L-Bend Acrylic',
-    title: "Tapto's Google Review Stand",
-    description:
-      "Turn happy walk-in customers into 5-star Google reviews in seconds. Powered by embedded NTAG215 NFC.",
-    features: [
-      "Embedded NTAG215 NFC Chip",
-      "Instant Dynamic QR Backup",
-      "Direct 5-Star Review Prompt",
-    ],
-    image: "/assets/google-review-3d.png",
-  },
-  {
-    id: "payment",
-    productSlug: "payment",
-    badgeText: "✦ NEWLY LAUNCHED",
-    badgeType: "new",
-    highlighted: true,
-    dimensions: '6" H × 4" W · L-Bend Acrylic',
-    title: "Tapto's Payment Stand",
-    description:
-      "Built-in NFC tap paired with a high-contrast dynamic UPI QR code. Zero battery, zero monthly fees.",
-    features: [
-      "GPay, PhonePe, Paytm & UPI",
-      "Zero Batteries or Monthly Fees",
-      "High-Contrast Scannable QR",
-    ],
-    image: "/assets/payment-stand-3d.png",
-  },
-  {
-    id: "duo",
-    productSlug: "duo",
-    badgeText: "★ BEST SELLING",
-    badgeType: "best",
-    dimensions: '6" H × 4" W · L-Bend Acrylic',
-    title: "Tapto Duo (Google Review + Instagram)",
-    description:
-      "Dual-action counter stand engineered to grow your business on two fronts — reviews and followers.",
-    features: [
-      "Dual Review & Instagram Flow",
-      "Tap or Scan Countertop Action",
-      "Custom Brand Logo Ready",
-    ],
-    image: "/assets/duo-stand-3d.png",
-  },
-];
-
-const TRUST_ITEMS = [
-  {
-    icon: BatteryCharging,
-    title: "Zero Batteries",
-    subtitle: "Works forever, no charging",
-  },
-  {
-    icon: Zap,
-    title: "Instant Tap",
-    subtitle: "No app or download required",
-  },
-  {
-    icon: Palette,
-    title: "Custom Branded",
-    subtitle: "Add your logo & colors",
-  },
-  {
-    icon: Building2,
-    title: "Bulk Ready",
-    subtitle: "Multi-branch enterprise pricing",
-  },
-] as const;
+const ORDER_QUERY_MAP: Record<StandModeId, string> = {
+  "google-review": "google-review",
+  payment: "payment",
+  dual: "duo",
+};
 
 export default function FlagshipSection() {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const firstChild = el.firstElementChild as HTMLElement | null;
+    const cardWidth = firstChild ? firstChild.offsetWidth + 16 : 300;
+    const idx = Math.round(el.scrollLeft / cardWidth);
+    setActiveSlide(Math.max(0, Math.min(FLAGSHIP_STANDS.length - 1, idx)));
+  };
+
+  const scrollToSlide = (idx: number) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const targetChild = el.children[idx] as HTMLElement | undefined;
+    if (targetChild) {
+      el.scrollTo({
+        left: targetChild.offsetLeft - 16,
+        behavior: "smooth",
+      });
+    }
+    setActiveSlide(idx);
+  };
+
   return (
-    <section id="stands" className="mx-auto w-full max-w-6xl">
-      {/* Centered Header */}
+    <section
+      id="stands"
+      className="mx-auto w-full max-w-[1320px] px-4 py-8 sm:px-6 md:py-16 lg:px-8"
+    >
+      {/* Editorial Section Header */}
       <motion.div
         initial={{ y: 12 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto mb-12 max-w-2xl text-center"
+        className="mb-6 flex flex-col items-center text-center md:mb-10"
       >
-        <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#0066FF]/15 bg-[#EBF3FF] px-4 py-1.5 text-[11px] font-bold tracking-wider text-[#0066FF] uppercase">
-          ✦ FLAGSHIP HARDWARE · 6&quot; × 4&quot; L-BEND
+        <span className="inline-flex items-center gap-2 rounded-full border border-white bg-white/95 px-3.5 py-1 font-mono text-[10px] font-bold tracking-[0.14em] text-[#0066FF] uppercase shadow-xs md:px-4 md:py-1.5 md:text-[11px]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#0066FF]" />
+          <span>FLAGSHIP HARDWARE • 6&quot; × 4&quot; L-BEND</span>
         </span>
-
-        <h1 className="text-3xl leading-[1.12] font-extrabold tracking-[-0.03em] text-[#071324] sm:text-4xl lg:text-[44px]">
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#071324] sm:text-4xl md:mt-4 md:text-5xl">
           Three Countertop Essentials
         </h1>
-
-        <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-          Precision 6&quot; × 4&quot; L-bend cast acrylic stands available for
-          single-unit or multi-branch orders. Ready to tap out of the box.
+        <p className="mt-2 max-w-xl text-xs leading-relaxed text-slate-600 md:mt-3 md:text-base">
+          Precision 6&quot; × 4&quot; L-bend cast acrylic stands available for single-unit or multi-branch orders. Ready to tap out of the box.
         </p>
       </motion.div>
 
-      {/* 3-Column Flagship Stands Grid */}
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-7">
-        {STAND_CARDS.map((stand, idx) => (
-          <motion.article
-            key={stand.id}
-            initial={{ y: 12 }}
-            animate={{ y: 0 }}
-            transition={{
-              duration: 0.35,
-              delay: idx * 0.06,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className={`group flex flex-col justify-between rounded-[24px] bg-white/95 p-5 transition-all duration-300 hover:-translate-y-1 ${
-              stand.highlighted
-                ? "border-2 border-[#0066FF]/70 shadow-[0_18px_45px_-12px_rgba(0,102,255,0.20)] hover:shadow-[0_22px_55px_-12px_rgba(0,102,255,0.26)]"
-                : "border border-slate-200/80 shadow-[0_14px_40px_-15px_rgba(7,19,36,0.08)] hover:shadow-[0_20px_50px_-15px_rgba(0,102,255,0.16)]"
-            }`}
-          >
-            <div>
-              {/* Top Studio Preview Box */}
-              <div className="relative mb-5 flex aspect-[4/3.6] items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-b from-[#F5F8FC] to-[#E9EFF7] p-6">
-                {/* Top-Left Floating Status Badge */}
-                <span
-                  className={`absolute top-3 left-3 z-20 rounded-full px-3 py-1 text-[10px] font-extrabold tracking-wide uppercase shadow-sm ${
-                    stand.badgeType === "new"
-                      ? "bg-[#0066FF] text-white"
-                      : "border border-[#F5D08A] bg-[#FFF3D6] text-[#B4690E]"
-                  }`}
-                >
-                  {stand.badgeText}
-                </span>
-
-                {/* Concentric Translucent Rings */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 flex items-center justify-center"
-                >
-                  <div className="absolute h-44 w-44 rounded-full border border-[#0066FF]/[0.07]" />
-                  <div className="absolute h-60 w-60 rounded-full border border-[#0066FF]/[0.07]" />
+      {/* Mobile Swipeable Card Carousel / Desktop 3-Column Grid */}
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 md:mx-0 md:grid md:grid-cols-3 md:gap-7 md:overflow-visible md:px-0 md:pb-0"
+      >
+        {FLAGSHIP_STANDS.map((stand, idx) => {
+          const isNew = stand.badgeVariant === "newly-launched";
+          const productSlug = ORDER_QUERY_MAP[stand.id];
+          return (
+            <motion.article
+              key={stand.id}
+              initial={{ y: 12 }}
+              animate={{ y: 0 }}
+              transition={{
+                duration: 0.35,
+                delay: idx * 0.06,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="group flex min-w-[84vw] shrink-0 snap-center flex-col justify-between rounded-[24px] border border-white bg-white/95 p-4 shadow-[0_16px_45px_-15px_rgba(0,102,255,0.12)] transition-all duration-300 hover:-translate-y-1.5 sm:min-w-[60vw] md:min-w-0 md:rounded-[28px] md:p-6"
+            >
+              <div>
+                {/* Soft-Blue Studio Preview Stage (Compact on Mobile) */}
+                <div className="relative flex h-[210px] w-full items-center justify-center rounded-2xl bg-gradient-to-b from-[#F4F8FF] to-[#E6F0FF] p-4 md:h-auto md:aspect-square md:p-6">
+                  <Image
+                    src={stand.cardImage}
+                    alt={`${stand.name} — 6×4 inch L-bend acrylic NFC and QR counter stand by Tapto Bengaluru`}
+                    width={540}
+                    height={540}
+                    className="h-full w-full object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] transition-transform duration-300 group-hover:scale-105"
+                  />
+                  {stand.badge && (
+                    <span
+                      className={`absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider uppercase md:top-3.5 md:left-3.5 md:px-3 ${
+                        isNew
+                          ? "bg-[#0066FF] text-white shadow-sm"
+                          : "border border-amber-400/40 bg-amber-500/15 text-amber-800"
+                      }`}
+                    >
+                      {isNew ? (
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                      ) : (
+                        <Star className="h-3 w-3 fill-amber-500 text-amber-600" />
+                      )}
+                      <span>{stand.badge}</span>
+                    </span>
+                  )}
                 </div>
 
-                {/* 3D Studio Pedestal Disc Beneath Stand */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-3 left-1/2 z-[5] h-8 w-[75%] -translate-x-1/2 rounded-[100%] border border-white bg-gradient-to-b from-white via-[#EDF2F8] to-[#D4DEEC] shadow-[0_12px_25px_-8px_rgba(7,19,36,0.18)]"
-                />
-
-                {/* Stand Image Centered Cleanly on Pedestal */}
-                <Image
-                  src={stand.image}
-                  alt={`${stand.title} — 6×4 inch L-bend acrylic NFC & QR counter stand by Tapto Bengaluru`}
-                  width={480}
-                  height={480}
-                  className="relative z-10 max-h-[86%] w-auto object-contain drop-shadow-[0_16px_24px_rgba(7,19,36,0.14)] transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-
-              <p className="mb-1 text-[11px] font-bold tracking-wide text-[#0066FF]">
-                {stand.dimensions}
-              </p>
-
-              <h2 className="mb-2 text-xl font-extrabold tracking-tight text-[#071324]">
-                {stand.title}
-              </h2>
-
-              <p className="mb-5 text-sm leading-relaxed text-slate-600">
-                {stand.description}
-              </p>
-
-              {/* Checkmark Feature List */}
-              <ul className="mb-6 space-y-2.5 text-xs font-medium text-slate-700 sm:text-sm">
-                {stand.features.map((feature) => (
-                  <li key={feature} className="flex items-center gap-2.5">
-                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EBF3FF] text-[#0066FF]">
-                      <Check className="h-3 w-3 stroke-[2.6]" />
-                    </span>
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <Link
-              href={`/order?product=${stand.productSlug}`}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0066FF] to-[#1A75FF] text-sm font-semibold text-white shadow-md shadow-[#0066FF]/20 transition-all hover:from-[#0052CC] hover:to-[#0066FF] active:scale-[0.97]"
-            >
-              <span>Order This Stand</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </motion.article>
-        ))}
-      </div>
-
-      {/* Bottom 4-Item Trust Strip */}
-      <div className="mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-5 rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-[0_8px_30px_rgba(0,102,255,0.05)] lg:grid-cols-4">
-        {TRUST_ITEMS.map((item, idx) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={item.title}
-              className={`flex items-start gap-3 ${
-                idx < TRUST_ITEMS.length - 1
-                  ? "lg:border-r lg:border-slate-200/70 lg:pr-4"
-                  : ""
-              }`}
-            >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EBF3FF] text-[#0066FF]">
-                <Icon className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-[#071324] sm:text-sm">
-                  {item.title}
+                <p className="mt-3.5 font-mono text-[10px] font-semibold text-[#0066FF] md:mt-5 md:text-[11px]">
+                  {stand.dimensions}
                 </p>
-                <p className="mt-0.5 text-[11px] leading-snug text-slate-500 sm:text-xs">
-                  {item.subtitle}
+                <h2 className="mt-1 text-lg font-extrabold tracking-tight text-[#071324] md:mt-1.5 md:text-xl">
+                  {stand.name}
+                </h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 md:mt-2 md:text-sm">
+                  {stand.description}
                 </p>
               </div>
-            </div>
+
+              <div className="mt-4 border-t border-slate-100 pt-4 md:mt-6 md:pt-5">
+                <Link
+                  href={`/order?product=${productSlug}`}
+                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#0066FF] px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#0066FF]/20 transition-all hover:bg-[#0052CC] active:scale-[0.97] md:min-h-[48px] md:py-3"
+                >
+                  <span>Order This Stand</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </motion.article>
           );
         })}
       </div>
 
-      {/* Custom Orders Callout Bar */}
-      <div className="mx-auto mt-6 flex max-w-3xl flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200/70 bg-white/90 px-6 py-4 shadow-sm sm:flex-row">
-        <p className="text-center text-sm font-semibold text-[#071324]">
-          Need custom shapes, sizes, or branding?
+      {/* Mobile Swipe Indicator Dots */}
+      <div className="mt-1 mb-6 flex flex-col items-center gap-2 md:hidden">
+        <div className="flex items-center justify-center gap-2">
+          {FLAGSHIP_STANDS.map((stand, idx) => (
+            <button
+              key={stand.id}
+              type="button"
+              aria-label={`View ${stand.name}`}
+              onClick={() => scrollToSlide(idx)}
+              className={`h-2 cursor-pointer rounded-full transition-all ${
+                activeSlide === idx
+                  ? "w-6 bg-[#0066FF]"
+                  : "w-2 bg-slate-300"
+              }`}
+            />
+          ))}
+        </div>
+        <p className="font-mono text-[11px] font-medium text-slate-500">
+          Swipe to explore all 3 stands →
         </p>
-        <Link
-          href="/custom"
-          className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 py-2 text-xs font-bold text-[#071324] shadow-sm transition-colors hover:border-[#0066FF]/40 hover:text-[#0066FF] sm:min-h-[40px]"
-        >
-          <span>Explore Custom Orders</span>
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
       </div>
     </section>
   );

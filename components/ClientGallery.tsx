@@ -112,7 +112,7 @@ export default function ClientGallery() {
 
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* Horizontally Scrollable Category Filter Pills */}
-        <div className="no-scrollbar mb-8 flex justify-start gap-2 overflow-x-auto pb-1 sm:justify-center sm:overflow-visible">
+        <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:mb-8 md:flex-wrap md:justify-center md:overflow-visible md:px-0">
           {CLIENT_CATEGORIES.map((category) => {
             const active = selectedCategory === category;
             return (
@@ -228,12 +228,12 @@ export default function ClientGallery() {
                   )}
                 </div>
 
-                {/* Compact Mobile Card Typography Below Photo */}
+                {/* Compact Mobile Card Typography Below Photo (2-line wrap) */}
                 <div className="px-1 pt-2.5 pb-1 sm:px-2 sm:pt-3.5 sm:pb-1.5">
                   <p className="truncate font-mono text-[10px] font-semibold text-[#0066FF] sm:text-xs">
                     {client.category}
                   </p>
-                  <h2 className="mt-0.5 line-clamp-1 text-sm leading-snug font-bold text-[#071324] sm:mt-1 sm:text-lg">
+                  <h2 className="mt-0.5 line-clamp-2 text-[13px] leading-tight font-bold text-[#071324] sm:mt-1 sm:text-lg sm:leading-snug">
                     {client.companyName}
                   </h2>
                   <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 sm:text-xs">

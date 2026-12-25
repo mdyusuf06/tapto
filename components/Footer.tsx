@@ -27,7 +27,7 @@ export default function Footer() {
   const [logoSrc, setLogoSrc] = useState("/assets/tapto-logo.png");
 
   return (
-    <footer className="w-full border-t border-white bg-white/80 py-8 shadow-[0_-8px_30px_-12px_rgba(0,102,255,0.06)]">
+    <footer className="w-full border-t border-white bg-white/80 pt-8 pb-24 shadow-[0_-8px_30px_-12px_rgba(0,102,255,0.06)] md:pb-8">
       <div className="mx-auto flex max-w-[1320px] flex-col flex-wrap items-start justify-between gap-5 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
         {/* Seamless Transparent Tapto Logo */}
         <Link href="/" className="inline-flex shrink-0 items-center">

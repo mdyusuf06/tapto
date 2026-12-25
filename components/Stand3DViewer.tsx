@@ -484,11 +484,11 @@ export default function Stand3DViewer({
   };
 
   const fallbackUI = (
-    <div className="relative flex h-[300px] w-full flex-col items-center justify-center sm:h-[460px] lg:h-[500px]">
+    <div className="relative mt-2 flex h-[250px] w-full flex-col items-center justify-center sm:h-[340px] md:mt-0 md:h-[460px] lg:h-[500px]">
       <img
         src={currentStand.cardImage}
         alt={`${currentStand.name} — 6×4 inch NFC & QR counter stand by Tapto Bengaluru`}
-        className="relative z-10 h-60 w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] sm:h-80"
+        className="relative z-10 h-52 w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] sm:h-64 md:h-80"
       />
     </div>
   );
@@ -499,27 +499,27 @@ export default function Stand3DViewer({
       <div
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className="relative flex h-[300px] w-full max-w-[580px] items-center justify-center overflow-visible pt-4 pb-3 sm:h-[460px] sm:pt-6 sm:pb-4 lg:h-[500px]"
+        className="relative mt-2 flex h-[250px] w-full max-w-[580px] items-center justify-center overflow-visible pt-2 pb-2 sm:h-[340px] md:mt-0 md:h-[460px] md:pt-6 md:pb-4 lg:h-[500px]"
       >
         {/* 3 Centered Translucent Concentric Circles Behind Stand */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-visible"
         >
-          <div className="absolute h-[230px] w-[230px] rounded-full border border-[#0066FF]/[0.09] bg-gradient-to-b from-white/55 to-transparent sm:h-[300px] sm:w-[300px]" />
-          <div className="absolute h-[300px] w-[300px] rounded-full border border-[#0066FF]/[0.09] bg-gradient-to-b from-white/55 to-transparent sm:h-[410px] sm:w-[410px]" />
-          <div className="hidden rounded-full border border-[#0066FF]/[0.09] bg-gradient-to-b from-white/55 to-transparent sm:block sm:h-[500px] sm:w-[500px] lg:h-[520px] lg:w-[520px]" />
+          <div className="absolute h-[190px] w-[190px] rounded-full border border-[#0066FF]/[0.09] bg-gradient-to-b from-white/55 to-transparent sm:h-[240px] sm:w-[240px] md:h-[300px] md:w-[300px]" />
+          <div className="absolute h-[245px] w-[245px] rounded-full border border-[#0066FF]/[0.09] bg-gradient-to-b from-white/55 to-transparent sm:h-[320px] sm:w-[320px] md:h-[410px] md:w-[410px]" />
+          <div className="hidden rounded-full border border-[#0066FF]/[0.09] bg-gradient-to-b from-white/55 to-transparent md:block md:h-[500px] md:w-[500px] lg:h-[520px] lg:w-[520px]" />
         </div>
 
         {/* Elliptical 3D-Styled White Studio Pedestal Disc Beneath Stand Base */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-2 left-1/2 z-[5] h-[46px] w-[260px] -translate-x-1/2 rounded-[100%] border border-white bg-gradient-to-b from-[#FFFFFF] via-[#EEF3FA] to-[#D6E0EE] shadow-[0_24px_50px_-14px_rgba(7,19,36,0.18)] sm:bottom-5 sm:h-[72px] sm:w-[440px] lg:w-[460px]"
+          className="pointer-events-none absolute bottom-1 left-1/2 z-[5] h-[38px] w-[230px] -translate-x-1/2 rounded-[100%] border border-white bg-gradient-to-b from-[#FFFFFF] via-[#EEF3FA] to-[#D6E0EE] shadow-[0_24px_50px_-14px_rgba(7,19,36,0.18)] md:bottom-5 md:h-[68px] md:w-[440px] lg:h-[72px] lg:w-[460px]"
         />
 
         {/* Single Floating "NFC Tap & Scan" Pill on Right Side of Stand */}
-        <div className="pointer-events-none absolute top-[40%] right-1 z-20 inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#071324] shadow-md sm:top-[44%] sm:right-6 sm:px-3.5 sm:py-1.5 sm:text-xs">
-          <Zap className="h-3 w-3 fill-amber-400 text-amber-500 sm:h-3.5 sm:w-3.5" />
+        <div className="pointer-events-none absolute top-[38%] right-1 z-20 inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-[#071324] shadow-md md:top-[44%] md:right-6 md:gap-1.5 md:px-3.5 md:py-1.5 md:text-xs">
+          <Zap className="h-3 w-3 fill-amber-400 text-amber-500 md:h-3.5 md:w-3.5" />
           <span>NFC Tap &amp; Scan</span>
         </div>
 
@@ -603,7 +603,7 @@ export default function Stand3DViewer({
       {/* Two Compact Switcher Pills Centered Below Pedestal */}
       <div className="relative z-20 mt-2 flex flex-col items-center gap-2">
         {/* Row 1: Google Review | Payment Stand | Tapto Duo */}
-        <div className="grid w-full max-w-[390px] grid-cols-3 rounded-full border border-slate-200/80 bg-white/95 p-1 text-[11px] font-semibold shadow-md sm:text-xs">
+        <div className="grid w-full max-w-[390px] grid-cols-3 rounded-full border border-slate-200/80 bg-white/95 p-1 text-[11px] font-semibold shadow-md md:text-xs">
           {FLAGSHIP_STANDS.map((stand) => {
             const isSelected = stand.id === currentStand.id;
             return (
@@ -612,7 +612,7 @@ export default function Stand3DViewer({
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onModeChange(stand.id)}
-                className={`relative flex min-h-[44px] cursor-pointer items-center justify-center truncate rounded-full px-2 py-1.5 transition-colors sm:px-3.5 ${
+                className={`relative flex min-h-[36px] cursor-pointer items-center justify-center truncate rounded-full px-3 py-1.5 transition-colors md:min-h-[40px] md:px-4 md:py-2 ${
                   isSelected
                     ? "text-[#0066FF]"
                     : "text-[#071324]/70 hover:text-[#071324]"

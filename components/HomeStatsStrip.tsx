@@ -9,27 +9,29 @@ export default function HomeStatsStrip() {
   return (
     <section
       aria-label="Tapto Sales and Hardware Milestones"
-      className="mx-auto w-full max-w-[1320px] px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8"
+      className="mx-auto w-full max-w-[1320px] px-4 pb-10 sm:px-6 md:pb-14 lg:px-8"
     >
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-6">
         {/* Card 1: 500+ Stands Delivered */}
         <motion.div
           initial={{ y: 12 }}
           whileInView={{ y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-[24px] border border-white bg-white/95 p-6 shadow-[0_12px_40px_-12px_rgba(0,102,255,0.10)] transition-all hover:-translate-y-1 hover:border-[#0066FF]/35"
+          className="flex flex-row items-center gap-4 rounded-[20px] border border-white bg-white/95 p-4 text-left shadow-[0_12px_40px_-12px_rgba(0,102,255,0.10)] transition-all hover:-translate-y-1 hover:border-[#0066FF]/35 md:flex-col md:items-start md:rounded-[24px] md:p-6"
         >
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF4FC] text-[#0066FF]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FC] text-[#0066FF]">
             <Wifi className="h-5 w-5 rotate-90" />
           </div>
-          <h2 className="mt-4 text-xl font-extrabold tracking-tight text-[#071324] sm:text-2xl">
-            <AnimatedCounter target={500} suffix="+" triggerOnMount={false} />{" "}
-            Stands Delivered
-          </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
-            Trusted by cafes, salons &amp; retail counters since October 2026.
-          </p>
+          <div>
+            <h2 className="text-lg font-extrabold tracking-tight text-[#071324] md:mt-2 md:text-2xl">
+              <AnimatedCounter target={500} suffix="+" triggerOnMount={false} />{" "}
+              Stands Delivered
+            </h2>
+            <p className="mt-0.5 text-xs leading-snug text-slate-600 md:mt-1.5 md:text-sm md:leading-relaxed">
+              Trusted by cafes, salons &amp; retail counters since October 2026.
+            </p>
+          </div>
         </motion.div>
 
         {/* Card 2: 200+ Partner Locations */}
@@ -38,9 +40,9 @@ export default function HomeStatsStrip() {
           whileInView={{ y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.35, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-[24px] border border-white bg-white/95 p-6 shadow-[0_12px_40px_-12px_rgba(0,102,255,0.10)] transition-all hover:-translate-y-1 hover:border-[#0066FF]/35"
+          className="flex flex-row items-center gap-4 rounded-[20px] border border-white bg-white/95 p-4 text-left shadow-[0_12px_40px_-12px_rgba(0,102,255,0.10)] transition-all hover:-translate-y-1 hover:border-[#0066FF]/35 md:flex-col md:items-start md:rounded-[24px] md:p-6"
         >
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF4FC]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FC]">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -64,13 +66,15 @@ export default function HomeStatsStrip() {
               />
             </svg>
           </div>
-          <h2 className="mt-4 text-xl font-extrabold tracking-tight text-[#071324] sm:text-2xl">
-            <AnimatedCounter target={200} suffix="+" triggerOnMount={false} />{" "}
-            Partner Locations
-          </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
-            Serving businesses across Bengaluru and India with instant reviews.
-          </p>
+          <div>
+            <h2 className="text-lg font-extrabold tracking-tight text-[#071324] md:mt-2 md:text-2xl">
+              <AnimatedCounter target={200} suffix="+" triggerOnMount={false} />{" "}
+              Partner Locations
+            </h2>
+            <p className="mt-0.5 text-xs leading-snug text-slate-600 md:mt-1.5 md:text-sm md:leading-relaxed">
+              Serving businesses across Bengaluru and India with instant reviews.
+            </p>
+          </div>
         </motion.div>
 
         {/* Card 3: ₹0 Monthly Fee */}
@@ -79,17 +83,19 @@ export default function HomeStatsStrip() {
           whileInView={{ y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.35, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-[24px] border border-white bg-white/95 p-6 shadow-[0_12px_40px_-12px_rgba(0,102,255,0.10)] transition-all hover:-translate-y-1 hover:border-[#0066FF]/35"
+          className="flex flex-row items-center gap-4 rounded-[20px] border border-white bg-white/95 p-4 text-left shadow-[0_12px_40px_-12px_rgba(0,102,255,0.10)] transition-all hover:-translate-y-1 hover:border-[#0066FF]/35 md:flex-col md:items-start md:rounded-[24px] md:p-6"
         >
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF4FC] text-[#0066FF]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FC] text-[#0066FF]">
             <TrendingUp className="h-5 w-5" />
           </div>
-          <h2 className="mt-4 text-xl font-extrabold tracking-tight text-[#071324] sm:text-2xl">
-            ₹0 Monthly Fee
-          </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
-            One-time purchase. Zero apps, zero batteries, lifetime NFC.
-          </p>
+          <div>
+            <h2 className="text-lg font-extrabold tracking-tight text-[#071324] md:mt-2 md:text-2xl">
+              ₹0 Monthly Fee
+            </h2>
+            <p className="mt-0.5 text-xs leading-snug text-slate-600 md:mt-1.5 md:text-sm md:leading-relaxed">
+              One-time purchase. Zero apps, zero batteries, lifetime NFC.
+            </p>
+          </div>
         </motion.div>
       </div>
     </section>

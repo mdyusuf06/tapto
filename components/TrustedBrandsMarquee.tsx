@@ -83,32 +83,36 @@ export default function TrustedBrandsMarquee({
               {visibleBrands.map((brand) => (
                 <div
                   key={`logo-a-${brand.name}`}
-                  className="flex shrink-0 items-center justify-center border-r border-slate-200 px-5 sm:px-7"
+                  className="flex shrink-0 items-center justify-center border-r border-slate-200 px-4 md:px-6"
                 >
                   <img
                     src={brand.logo}
                     alt={`${brand.name} — Tapto NFC & QR partner in Bengaluru`}
                     decoding="async"
                     onError={() => handleLogoError(brand.logo)}
-                    className="h-9 w-auto max-w-[140px] rounded-sm object-contain opacity-100 mix-blend-multiply transition-transform duration-300 hover:scale-105 sm:h-11"
+                    className="h-7 w-auto max-w-[120px] rounded-sm object-contain opacity-100 mix-blend-multiply transition-transform duration-300 hover:scale-105 md:h-10 md:max-w-[140px]"
                   />
                 </div>
               ))}
             </div>
 
-            {/* Duplicate Logo Set for Seamless Loop (aria-hidden) */}
+            {/* Duplicate Logo Set for Seamless Loop (aria-hidden, no trailing border-r) */}
             <div aria-hidden="true" className="flex items-center">
-              {visibleBrands.map((brand) => (
+              {visibleBrands.map((brand, idx) => (
                 <div
                   key={`logo-b-${brand.name}`}
-                  className="flex shrink-0 items-center justify-center border-r border-slate-200 px-5 sm:px-7"
+                  className={`flex shrink-0 items-center justify-center px-4 md:px-6 ${
+                    idx < visibleBrands.length - 1
+                      ? "border-r border-slate-200"
+                      : ""
+                  }`}
                 >
                   <img
                     src={brand.logo}
                     alt=""
                     decoding="async"
                     onError={() => handleLogoError(brand.logo)}
-                    className="h-9 w-auto max-w-[140px] rounded-sm object-contain opacity-100 mix-blend-multiply transition-transform duration-300 hover:scale-105 sm:h-11"
+                    className="h-7 w-auto max-w-[120px] rounded-sm object-contain opacity-100 mix-blend-multiply transition-transform duration-300 hover:scale-105 md:h-10 md:max-w-[140px]"
                   />
                 </div>
               ))}
