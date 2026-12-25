@@ -43,20 +43,20 @@ export default function PromoVideoSection() {
       className="mx-auto w-full max-w-[1320px] scroll-mt-24 px-4 py-10 sm:px-6 sm:py-16 lg:px-8"
     >
       <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ y: 12 }}
+        whileInView={{ y: 0 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12"
       >
-        {/* Left: Auto-Playing Video Frame (No Native Controls, Tap-to-Unmute Pill) */}
+        {/* Left: Auto-Playing 9:16 Video Frame (No Native Controls, Tap-to-Unmute Pill) */}
         <div className="flex justify-center lg:col-span-5">
           <motion.button
             type="button"
             whileTap={{ scale: 0.985 }}
             onClick={handleToggleSound}
             aria-label={isMuted ? "Tap for sound" : "Mute video sound"}
-            className="group relative mx-auto aspect-[4/4.3] w-full max-w-[380px] cursor-pointer overflow-hidden rounded-[28px] border-4 border-[#071324] bg-[#071324] text-left shadow-xl sm:aspect-[9/16]"
+            className="group relative mx-auto aspect-[9/16] w-full max-w-[340px] cursor-pointer overflow-hidden rounded-[28px] border-4 border-[#071324] bg-[#071324] text-left shadow-xl"
           >
             <video
               ref={videoRef}
@@ -84,9 +84,10 @@ export default function PromoVideoSection() {
         </div>
 
         {/* Right: Editorial Copy, 3-Column Icon Stat Row & Primary CTA */}
-        <div className="text-center lg:col-span-7 lg:pl-4 lg:text-left">
-          <span className="inline-flex items-center rounded-full bg-[#EEF4FC] px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-[#0066FF] uppercase">
-            LIVE · INSTANT · EASY
+        <div className="px-2 text-center lg:col-span-7 lg:pl-4 lg:text-left">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F2] px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-[#047857] uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+            <span>LIVE · INSTANT · EASY</span>
           </span>
 
           <h2 className="mt-3.5 text-3xl font-extrabold tracking-tight text-[#071324] sm:text-4xl lg:text-[42px] lg:leading-[1.12]">

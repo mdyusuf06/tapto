@@ -21,6 +21,11 @@ import {
   StandViewPreset,
 } from "@/lib/tapto-data";
 
+// Preload all 3 stand front textures immediately so switching models never flashes
+for (const stand of FLAGSHIP_STANDS) {
+  useTexture.preload(stand.texturePath);
+}
+
 // Exact physical proportions: 4 units wide x 6 units tall,
 // angled at 72 deg from horizontal (18 deg backward lean from vertical),
 // 2.8 unit flat bottom foot with smooth rounded bend radius.
@@ -38,24 +43,24 @@ interface CameraPose {
   target: [number, number, number];
 }
 
-// Initial sleek 18° three-quarter perspective showing thickness, bevel & L-foot
+// Initial crisp three-quarter front angle (~13°) keeping the full front artwork prominent and readable
 const INITIAL_HERO_POSE: CameraPose = {
-  position: [3.35, 3.6, 10.2],
-  target: [0, 2.65, 0.05],
+  position: [2.15, 3.3, 9.1],
+  target: [0, 2.75, 0.05],
 };
 
 const CAMERA_POSES: Record<StandViewPreset, CameraPose> = {
   front: {
-    position: [0.15, 3.45, 10.7],
-    target: [0, 2.7, 0.1],
+    position: [0.1, 3.35, 9.35],
+    target: [0, 2.75, 0.1],
   },
   side: {
-    position: [10.4, 3.0, 0.4],
-    target: [0, 2.55, 0.05],
+    position: [9.4, 3.0, 0.4],
+    target: [0, 2.6, 0.05],
   },
   back: {
-    position: [0.4, 3.3, -10.4],
-    target: [0, 2.55, -0.1],
+    position: [0.4, 3.2, -9.4],
+    target: [0, 2.6, -0.1],
   },
 };
 
@@ -424,7 +429,7 @@ export default function Stand3DViewer({
     null
   );
   const [transitionNonce, setTransitionNonce] = useState(0);
-  const [idleSpin, setIdleSpin] = useState(true);
+  const [idleSpin, setIdleSpin] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -490,11 +495,11 @@ export default function Stand3DViewer({
   };
 
   const fallbackUI = (
-    <div className="relative flex h-[290px] w-full flex-col items-center justify-center sm:h-[420px] md:h-[480px]">
+    <div className="relative flex h-[340px] w-full flex-col items-center justify-center sm:h-[450px] md:h-[520px]">
       <img
         src={currentStand.cardImage}
         alt={`${currentStand.name} — 6×4 inch NFC & QR counter stand by Tapto Bengaluru`}
-        className="relative z-10 h-60 w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] sm:h-72"
+        className="relative z-10 h-64 w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] sm:h-80"
       />
     </div>
   );
@@ -505,7 +510,7 @@ export default function Stand3DViewer({
       <div
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className="relative flex h-[290px] w-full max-w-[560px] items-center justify-center sm:h-[420px] md:h-[480px]"
+        className="relative flex h-[340px] w-full max-w-[580px] items-center justify-center sm:h-[450px] md:h-[520px]"
       >
         {/* 3 Concentric Expanding NFC Pulse Rings behind the 3D stand */}
         <div
@@ -604,7 +609,7 @@ export default function Stand3DViewer({
       </div>
 
       {/* Controls Anchored at Bottom-Center of 3D Stage */}
-      <div className="relative z-20 -mt-2 flex w-full flex-col items-center pb-1">
+      <div className="relative z-20 mt-3 flex w-full flex-col items-center pb-1">
         {/* Compact Floating White Stand Switcher Pill */}
         <div className="grid w-full max-w-[390px] grid-cols-3 rounded-full border border-slate-200/90 bg-white p-1 text-[11px] font-semibold shadow-[0_12px_30px_-10px_rgba(7,19,36,0.12)] sm:text-xs">
           {FLAGSHIP_STANDS.map((stand) => {

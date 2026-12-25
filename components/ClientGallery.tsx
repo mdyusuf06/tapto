@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import TrustedBrandsMarquee from "@/components/TrustedBrandsMarquee";
 import {
   CLIENT_CATEGORIES,
   ClientCategory,
@@ -84,54 +85,60 @@ export default function ClientGallery() {
   return (
     <section
       id="client-wall"
-      className="w-full scroll-mt-20 border-t border-[#E2E8F0] bg-[#F4F7FB] py-12 sm:py-16"
+      className="w-full scroll-mt-20 py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-        {/* Header + Smooth Animated Filter Tabs */}
+        {/* Centered Header */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-7 flex flex-col justify-between gap-4 sm:mb-10 md:flex-row md:items-end"
+          initial={{ y: 12 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-8 text-center"
         >
-          <div>
-            <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#0066FF] uppercase">
-              Client Wall
-            </p>
-            <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#071324] sm:mt-2 sm:text-4xl">
-              Trusted Across Bengaluru
-            </h1>
-          </div>
-
-          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-            {CLIENT_CATEGORIES.map((category) => {
-              const active = selectedCategory === category;
-              return (
-                <motion.button
-                  key={category}
-                  type="button"
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`relative shrink-0 cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
-                    active
-                      ? "border-transparent text-white"
-                      : "border-[#E2E8F0] bg-white text-[#071324]/75 hover:border-[#CBD5E1] hover:text-[#071324]"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="clientFilterActivePill"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-[#0066FF]"
-                    />
-                  )}
-                  <span className="relative z-10">{category}</span>
-                </motion.button>
-              );
-            })}
-          </div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-white bg-white/95 px-4 py-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-[#0066FF] uppercase shadow-xs">
+            CLIENT WALL • BENGALURU &amp; INDIA
+          </span>
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#071324] sm:text-5xl">
+            Trusted Across Bengaluru &amp; India
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600 sm:text-base">
+            Real Tapto NFC &amp; QR stands installed across cafes, salons, restaurants, and retail counters.
+          </p>
         </motion.div>
+      </div>
+
+      {/* Full-Color Trusted Brands Marquee Floating Underneath Header */}
+      <TrustedBrandsMarquee overlappingHero={false} />
+
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        {/* Horizontally Scrollable Category Filter Pills */}
+        <div className="no-scrollbar mb-8 flex justify-start gap-2 overflow-x-auto pb-1 sm:justify-center sm:overflow-visible">
+          {CLIENT_CATEGORIES.map((category) => {
+            const active = selectedCategory === category;
+            return (
+              <motion.button
+                key={category}
+                type="button"
+                whileTap={{ scale: 0.97 }}
+                onClick={() => setSelectedCategory(category)}
+                className={`relative min-h-[48px] shrink-0 cursor-pointer rounded-full border px-5 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  active
+                    ? "border-transparent text-white"
+                    : "border-white bg-white/95 text-[#071324]/80 shadow-xs hover:text-[#0066FF]"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="clientFilterActivePill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#0066FF] shadow-md shadow-[#0066FF]/20"
+                  />
+                )}
+                <span className="relative z-10">{category}</span>
+              </motion.button>
+            );
+          })}
+        </div>
 
         {/* Sleek 2-Column Mobile App Grid -> 3/4 Col Desktop */}
         <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
@@ -151,9 +158,9 @@ export default function ClientGallery() {
             return (
               <motion.article
                 key={client.id}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                initial={{ y: 12 }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true, amount: "some" }}
                 transition={{
                   duration: 0.35,
                   delay: Math.min((idx % 4) * 0.05, 0.2),
@@ -161,14 +168,13 @@ export default function ClientGallery() {
                 }}
                 whileTap={{ scale: 0.985 }}
                 onClick={() => openLightbox(client, activeIndex)}
-                className="group swiss-card-hover cursor-pointer overflow-hidden rounded-2xl p-2 hover:-translate-y-1 sm:rounded-3xl sm:p-3.5"
+                className="group swiss-card-hover cursor-pointer overflow-hidden rounded-[24px] p-2.5 hover:-translate-y-1 sm:p-3.5"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F8FAFC] sm:rounded-2xl">
                   {isDataUrl ? (
                     <img
                       src={currentSrc}
                       alt={descriptiveAlt}
-                      loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
@@ -176,7 +182,6 @@ export default function ClientGallery() {
                       src={currentSrc}
                       alt={descriptiveAlt}
                       fill
-                      loading="lazy"
                       sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />

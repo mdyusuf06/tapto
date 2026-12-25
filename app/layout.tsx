@@ -69,7 +69,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full bg-white text-[#071324] selection:bg-[#0066FF]/15 selection:text-[#071324]">
+      <body className="min-h-full text-[#071324] selection:bg-[#0066FF]/15 selection:text-[#071324]">
         <JsonLd />
         <SiteShell>{children}</SiteShell>
       </body>

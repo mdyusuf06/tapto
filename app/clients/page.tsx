@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function ClientsPage() {
   return (
-    <main className="bg-[#F4F7FB]">
+    <main className="min-h-screen">
       <ClientGallery />
     </main>
   );

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import CtaBanner from "@/components/CtaBanner";
 
 const STATS = [
   {
@@ -11,118 +12,105 @@ const STATS = [
   },
   {
     value: "200+",
-    title: "Partner Venues",
+    title: "Partner Locations",
     subtitle: "Cafes, salons & retail",
   },
   {
-    value: '6" × 4"',
-    title: "Standard + Custom",
-    subtitle: "Any size, shape or material",
+    value: "0.2s",
+    title: "Tap Response",
+    subtitle: "iOS & Android native",
   },
   {
-    value: "100% NFC",
-    title: "₹0 Monthly Fee",
-    subtitle: "Zero apps or batteries",
+    value: "₹0/mo",
+    title: "Lifetime NFC",
+    subtitle: "Zero batteries or apps",
   },
 ] as const;
 
 export default function AboutSection() {
   return (
-    <section
-      id="about-us"
-      className="mx-auto w-full max-w-[1320px] scroll-mt-20 bg-white px-4 py-12 sm:px-6 sm:py-20 lg:px-8"
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="grid grid-cols-1 items-center gap-8 rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-[0_20px_40px_-15px_rgba(7,19,36,0.06)] sm:rounded-[36px] sm:p-12 lg:grid-cols-12 lg:gap-14 lg:p-16"
-      >
-        {/* Left Column: Concise Scannable Brand Story */}
-        <div className="lg:col-span-7">
-          <p className="text-[11px] font-bold tracking-wider text-[#0066FF] uppercase">
+    <div id="about-us" className="w-full scroll-mt-20">
+      <section className="mx-auto w-full max-w-[1320px] px-4 pt-12 pb-6 sm:px-6 sm:pt-16 lg:px-8">
+        <motion.div
+          initial={{ y: 12 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[32px] border border-white bg-white/95 p-8 shadow-[0_20px_50px_-15px_rgba(0,102,255,0.12)] sm:p-12"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#EEF4FC] px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.14em] text-[#0066FF] uppercase">
             ABOUT TAPTO • BENGALURU
-          </p>
+          </span>
 
-          <h1 className="mt-2 text-2xl leading-tight font-extrabold tracking-tight text-[#071324] sm:text-4xl lg:text-5xl lg:leading-[1.12]">
+          <h1 className="mt-4 max-w-3xl text-3xl leading-tight font-extrabold tracking-tight text-[#071324] sm:text-4xl lg:text-5xl lg:leading-[1.12]">
             Launched in October 2026. Trusted Across 200+ Locations.
           </h1>
 
-          <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 sm:mt-6 sm:space-y-4 sm:text-base">
+          <div className="mt-5 grid grid-cols-1 gap-4 text-sm leading-relaxed text-slate-600 sm:mt-6 sm:text-base lg:grid-cols-2 lg:gap-8">
             <p>
-              Founded in Bengaluru by V S Mohammed Yusuf in October 2026, Tapto set out to replace clunky checkout friction with effortless one-tap interactions—scaling to{" "}
+              Founded in Bengaluru by{" "}
               <strong className="font-semibold text-[#071324]">
-                200+ partner venues
+                V S Mohammed Yusuf
+              </strong>{" "}
+              in October 2026, Tapto set out to replace clunky checkout friction
+              with effortless one-tap interactions—scaling to{" "}
+              <strong className="font-semibold text-[#071324]">
+                200+ partner locations
               </strong>{" "}
               and{" "}
               <strong className="font-semibold text-[#071324]">
                 500+ stands delivered
               </strong>{" "}
-              with strong client reviews.
+              across cafes, salons, and retail businesses.
             </p>
 
             <p>
               Our flagship stands use a compact{" "}
               <strong className="font-semibold text-[#071324]">
-                6&quot; × 4&quot; standard L-bend footprint
+                6&quot; × 4&quot; standard L-bend acrylic footprint
               </strong>
               , while{" "}
               <strong className="font-semibold text-[#071324]">
                 Tapto Custom
               </strong>{" "}
-              crafts bespoke hardware in{" "}
+              crafts bespoke NFC-enabled hardware in{" "}
               <strong className="font-semibold text-[#071324]">
                 any size, shape, or material
               </strong>
-              —from acrylic and frosted glass to wood, metal, and die-cut silhouettes—all{" "}
-              <strong className="font-semibold text-[#071324]">
-                100% NFC-enabled
-              </strong>{" "}
-              with ₹0 monthly fees.
+              —from frosted glass and wood to brushed metal and custom die-cut
+              brand silhouettes.
             </p>
           </div>
-        </div>
 
-        {/* Right Column: 2x2 Uniform Stat Grid */}
-        <div className="lg:col-span-5">
-          <div className="grid grid-cols-2 gap-3 sm:gap-5">
+          {/* 4 Floating Stat Tiles */}
+          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {STATS.map((stat, idx) => (
               <motion.div
                 key={stat.title}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                initial={{ y: 12 }}
+                animate={{ y: 0 }}
                 transition={{
                   duration: 0.35,
                   delay: idx * 0.06,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4 transition-all hover:-translate-y-0.5 hover:border-[#0066FF]/40 sm:p-6"
+                className="rounded-2xl border border-slate-100 bg-gradient-to-b from-[#F4F8FF] to-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#0066FF]/35 sm:p-6"
               >
-                <p className="font-mono text-2xl font-extrabold tracking-tight text-[#071324] sm:text-3xl">
+                <p className="font-mono text-2xl font-extrabold tracking-tight text-[#0066FF] sm:text-3xl">
                   {stat.value}
                 </p>
-                <p className="mt-1.5 text-xs font-bold text-[#071324] sm:text-sm">
+                <p className="mt-1.5 text-sm font-bold text-[#071324]">
                   {stat.title}
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-slate-500 sm:text-xs">
+                <p className="mt-0.5 text-xs font-medium text-slate-500">
                   {stat.subtitle}
                 </p>
               </motion.div>
             ))}
           </div>
+        </motion.div>
+      </section>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#0066FF]/15 bg-[#EEF4FC] p-3.5 sm:mt-5 sm:p-4">
-            <span className="text-xs font-bold text-[#071324] sm:text-sm">
-              Established Oct 2026 • 200+ Locations
-            </span>
-            <span className="rounded-full bg-white px-2.5 py-1 font-mono text-[10px] font-bold text-[#0066FF] shadow-xs sm:text-[11px]">
-              ★★★★★ Top-Rated Hardware
-            </span>
-          </div>
-        </div>
-      </motion.div>
-    </section>
+      <CtaBanner />
+    </div>
   );
 }

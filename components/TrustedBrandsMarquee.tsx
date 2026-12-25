@@ -1,115 +1,100 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 
-const TRUSTED_BRANDS = [
-  "Offbeat Café",
-  "Manah Café",
-  "Beanlore",
-  "Saiko Sushi House",
-  "Ikoi Tokyo",
-  "The Ka-pi Co.",
-  "Avocadoes & Brownies",
-  "Taste of Kyoto",
-  "House of Koobideh",
-  "Maraheb",
-  "Al Bain",
-  "Kimchi & Co",
-  "Espressoulster Coffee",
-  "Big Bean Café",
-  "Hunaaan Restaurant",
-  "The Estate Deli",
-  "Friyo",
-  "Aahar Café",
-  "Salt Mango Tree",
-  "Frank Provost Salon",
-  "El Ray Salon & Spa",
-  "Goodmood Ice Cream",
-  "Kora.Blr",
-  "n.chef",
-  "Amadora Ice Cream",
-  "Hey Habibi",
-  "Zed The Baker",
-  "Eleve Salon",
-  "Beankind",
-  "Sarvesh",
-  "Wok & Roll - Asian Kitchen",
-  "Bubble Island",
-  "Lapis & Oak Spa",
-  "Tokyo Suzuki Ramen",
-  "The Payanaa Café",
-  "Cut & Style Salon",
-  "BLR Brewing Co",
-  "Nirantham",
-  "Aubree",
-  "Piro Kitchens",
-  "Nirantaram",
-  "Alore",
-  "Mandi King",
-  "Nikaa Briyani",
-  "Kura",
-  "Lune House, Pune",
-  "Sitara Dakshin",
-  "Smoky Docky",
-  "Pizzaa Chef",
-  "Play Salon",
-  "Toni & Guy",
-  "Adda Café",
-] as const;
+interface TrustedBrand {
+  name: string;
+  logo: string;
+}
 
-const BRAND_TYPOGRAPHY_VARIANTS = [
-  "font-extrabold uppercase tracking-[0.06em] text-[#071324]",
-  "font-serif italic font-semibold tracking-normal text-[#071324]/90",
-  "font-mono font-bold uppercase tracking-[0.12em] text-[#071324]/85",
-  "font-bold tracking-tight text-[#071324]",
-] as const;
+const TRUSTED_BRANDS: TrustedBrand[] = [
+  { name: "Toni & Guy", logo: "/logos/toni-and-guy.png" },
+  { name: "BLR Brewing Co", logo: "/logos/blr-brewing-co.png" },
+  { name: "Zed The Baker", logo: "/logos/zed-the-baker.png" },
+  { name: "KORA.BLR", logo: "/logos/kora-blr.png" },
+  { name: "Amadora Ice Cream", logo: "/logos/amadora-ice-cream.png" },
+  { name: "Play Salon", logo: "/logos/play-salon.png" },
+  { name: "Big Bean Café", logo: "/logos/big-bean-cafe.png" },
+  { name: "Eleve Salon", logo: "/logos/eleve-salon.png" },
+  { name: "Beankind", logo: "/logos/beankind.png" },
+  { name: "Nirantaram", logo: "/logos/nirantaram.png" },
+  { name: "Franck Provost Salon", logo: "/logos/franck-provost.png" },
+  { name: "Ikoi Tokyo", logo: "/logos/ikoi-tokyo.png" },
+  { name: "Cut & Style Salon", logo: "/logos/cut-and-style.png" },
+  { name: "Beanlore", logo: "/logos/beanlore.png" },
+  { name: "n.chef", logo: "/logos/n-chef.png" },
+  { name: "Aahar Café", logo: "/logos/aahar-cafe.png" },
+  { name: "Hunaaan Restaurant", logo: "/logos/hunaaan.png" },
+  { name: "The Estate Deli", logo: "/logos/the-estate-deli.png" },
+  { name: "The Ka-pi Co.", logo: "/logos/the-ka-pi-co.png" },
+  { name: "Tokyo Suzuki Ramen", logo: "/logos/tokyo-suzuki-ramen.png" },
+  { name: "Piro Kitchens", logo: "/logos/piro-kitchens.png" },
+  { name: "Hey Habibi", logo: "/logos/hey-habibi.png" },
+  { name: "Adda Café", logo: "/logos/adda-cafe.png" },
+  { name: "Friyo", logo: "/logos/friyo.png" },
+  { name: "Mandi King", logo: "/logos/mandi-king.png" },
+];
 
-export default function TrustedBrandsMarquee() {
+function BrandLogoItem({ brand }: { brand: TrustedBrand }) {
+  const [hasError, setHasError] = useState(false);
+
+  return (
+    <div className="flex shrink-0 items-center justify-center border-r border-slate-200 px-5 sm:px-7">
+      {!hasError ? (
+        <img
+          src={brand.logo}
+          alt={brand.name}
+          decoding="async"
+          onError={() => setHasError(true)}
+          className="h-9 w-auto max-w-[140px] rounded-sm object-contain opacity-100 mix-blend-multiply transition-transform duration-300 hover:scale-105 sm:h-11"
+        />
+      ) : (
+        <span className="text-sm font-bold tracking-tight whitespace-nowrap text-[#071324] sm:text-base">
+          {brand.name}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export default function TrustedBrandsMarquee({
+  overlappingHero = true,
+}: {
+  overlappingHero?: boolean;
+}) {
   return (
     <section
       aria-label="Trusted Partner Brands"
-      className="mx-auto w-full max-w-[1320px] px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8"
+      className={
+        overlappingHero
+          ? "relative z-20 mx-auto -mt-5 w-full max-w-6xl px-4 pb-8 sm:-mt-6 sm:pb-10"
+          : "relative z-10 mx-auto w-full max-w-[1320px] px-4 pb-8 sm:px-6 lg:px-8"
+      }
     >
-      <div className="flex items-center overflow-hidden rounded-2xl border border-slate-200/70 bg-white px-4 py-4 shadow-[0_8px_30px_rgba(7,19,36,0.04)] sm:px-6 sm:py-5">
+      <div className="flex items-center overflow-hidden rounded-[24px] border border-white bg-white/95 px-5 py-4 shadow-[0_12px_40px_-12px_rgba(0,102,255,0.10)]">
         {/* Pinned Left Label */}
-        <div className="mr-4 shrink-0 border-r border-slate-200 pr-4 text-xs leading-tight font-bold text-[#071324] sm:mr-5 sm:pr-5 sm:text-sm">
+        <div className="mr-5 shrink-0 border-r border-slate-200 pr-5 text-xs leading-snug font-bold text-[#071324] sm:text-sm">
           Trusted by
           <br />
-          Premium Brands
+          200+ Businesses
+          <br />
+          Across Bangalore
         </div>
 
-        {/* Continuous Seamless CSS Infinite Marquee */}
+        {/* Slow Seamless Full-Color Infinite Brand Logo Marquee (65s) */}
         <div className="marquee-wrapper min-w-0 flex-1 overflow-hidden">
-          <div className="animate-tapto-marquee">
-            {/* Primary Set */}
+          <div className="animate-tapto-marquee hover:[animation-play-state:paused]">
+            {/* Primary Logo Set */}
             <div className="flex items-center">
-              {TRUSTED_BRANDS.map((brand, idx) => (
-                <span
-                  key={`brand-a-${brand}`}
-                  className={`inline-flex shrink-0 items-center border-r border-slate-200 px-5 text-sm whitespace-nowrap sm:px-6 sm:text-base ${
-                    BRAND_TYPOGRAPHY_VARIANTS[
-                      idx % BRAND_TYPOGRAPHY_VARIANTS.length
-                    ]
-                  }`}
-                >
-                  {brand}
-                </span>
+              {TRUSTED_BRANDS.map((brand) => (
+                <BrandLogoItem key={`logo-a-${brand.name}`} brand={brand} />
               ))}
             </div>
 
-            {/* Duplicate Set for Seamless Loop (aria-hidden) */}
+            {/* Duplicate Logo Set for Seamless Loop (aria-hidden) */}
             <div aria-hidden="true" className="flex items-center">
-              {TRUSTED_BRANDS.map((brand, idx) => (
-                <span
-                  key={`brand-b-${brand}`}
-                  className={`inline-flex shrink-0 items-center border-r border-slate-200 px-5 text-sm whitespace-nowrap sm:px-6 sm:text-base ${
-                    BRAND_TYPOGRAPHY_VARIANTS[
-                      idx % BRAND_TYPOGRAPHY_VARIANTS.length
-                    ]
-                  }`}
-                >
-                  {brand}
-                </span>
+              {TRUSTED_BRANDS.map((brand) => (
+                <BrandLogoItem key={`logo-b-${brand.name}`} brand={brand} />
               ))}
             </div>
           </div>

@@ -80,16 +80,16 @@ export default function TestimonialCarousel() {
       className="mx-auto w-full max-w-[1320px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8"
     >
       <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="rounded-[28px] bg-[#ECF3FF] p-6 sm:p-10"
+        initial={{ y: 12 }}
+        whileInView={{ y: 0 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="rounded-[28px] bg-[#061530] p-6 text-white shadow-xl sm:p-10"
       >
         <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
           {/* Left: Real Installation Photo */}
           <div className="lg:col-span-5">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white shadow-md">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#0B1E40] shadow-lg">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={current.id}
@@ -103,7 +103,6 @@ export default function TestimonialCarousel() {
                     src={current.image}
                     alt={`${current.standModel} installed at ${current.brand} in ${current.location}`}
                     fill
-                    loading="lazy"
                     sizes="(max-width: 1024px) 100vw, 42vw"
                     className="object-cover"
                   />
@@ -112,12 +111,12 @@ export default function TestimonialCarousel() {
             </div>
           </div>
 
-          {/* Right: Quote Carousel & Controls */}
+          {/* Right: Quote Carousel & Outlined Controls */}
           <div className="flex flex-col justify-between lg:col-span-7">
             <div>
-              {/* Top Bar: Eyebrow + 5 Blue Stars */}
+              {/* Top Bar: Eyebrow + 5 Gold Stars */}
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold tracking-[0.14em] text-[#0066FF] uppercase">
+                <span className="font-mono text-xs font-bold tracking-[0.14em] text-[#60A5FA] uppercase">
                   OUR CLIENTS LOVE US
                 </span>
                 <div
@@ -127,13 +126,13 @@ export default function TestimonialCarousel() {
                   {Array.from({ length: 5 }).map((_, starIdx) => (
                     <Star
                       key={starIdx}
-                      className="h-4 w-4 fill-[#0066FF] text-[#0066FF]"
+                      className="h-4 w-4 fill-amber-400 text-amber-400"
                     />
                   ))}
                 </div>
               </div>
 
-              <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#071324] sm:text-4xl">
+              <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
                 Real Businesses. Real Results.
               </h2>
 
@@ -146,15 +145,15 @@ export default function TestimonialCarousel() {
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <p className="text-sm leading-relaxed text-[#071324]/80 sm:text-base">
+                    <p className="text-sm leading-relaxed text-blue-100/85 sm:text-base">
                       &ldquo;{current.quote}&rdquo;
                     </p>
                     <div className="mt-4 flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-extrabold text-[#071324]">
+                      <span className="text-sm font-extrabold text-white">
                         {current.brand}
                       </span>
-                      <span className="text-slate-400">•</span>
-                      <span className="text-xs font-semibold text-[#0066FF]">
+                      <span className="text-white/35">•</span>
+                      <span className="text-xs font-semibold text-[#60A5FA]">
                         {current.standModel}
                       </span>
                     </div>
@@ -163,8 +162,8 @@ export default function TestimonialCarousel() {
               </div>
             </div>
 
-            {/* Bottom Controls: Pagination Dots + Circular Arrow Buttons */}
-            <div className="mt-6 flex items-center justify-between border-t border-[#0066FF]/10 pt-5">
+            {/* Bottom Controls: Pagination Dots + Circular Outlined Arrow Buttons */}
+            <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
               <div className="flex items-center gap-2">
                 {TESTIMONIALS.map((item, idx) => {
                   const isActive = idx === activeIdx;
@@ -177,7 +176,7 @@ export default function TestimonialCarousel() {
                       className={`h-2.5 cursor-pointer rounded-full transition-all ${
                         isActive
                           ? "w-7 bg-[#0066FF]"
-                          : "w-2.5 bg-slate-300 hover:bg-slate-400"
+                          : "w-2.5 bg-white/25 hover:bg-white/45"
                       }`}
                     />
                   );
@@ -190,7 +189,7 @@ export default function TestimonialCarousel() {
                   whileTap={{ scale: 0.94 }}
                   aria-label="Previous client testimonial"
                   onClick={handlePrev}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-[#071324] shadow-sm transition-colors hover:bg-[#0066FF] hover:text-white"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:border-white hover:bg-white hover:text-[#061530]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </motion.button>
@@ -199,7 +198,7 @@ export default function TestimonialCarousel() {
                   whileTap={{ scale: 0.94 }}
                   aria-label="Next client testimonial"
                   onClick={handleNext}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-[#071324] shadow-sm transition-colors hover:bg-[#0066FF] hover:text-white"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:border-white hover:bg-white hover:text-[#061530]"
                 >
                   <ArrowRight className="h-4 w-4" />
                 </motion.button>

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function CustomPage() {
   return (
-    <main className="bg-[#F4F7FB]">
+    <main className="min-h-screen">
       <BespokeSection />
     </main>
   );

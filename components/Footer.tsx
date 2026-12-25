@@ -1,7 +1,6 @@
 "use client";
 
-import React from "react";
-import Image from "next/image";
+import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Mail } from "lucide-react";
 
@@ -25,25 +24,34 @@ function InstagramIcon({ className }: { className?: string }) {
 }
 
 export default function Footer() {
+  const [logoSrc, setLogoSrc] = useState("/assets/tapto-logo.png");
+
   return (
-    <footer className="w-full border-t border-slate-200/80 bg-white py-8">
+    <footer className="w-full border-t border-white bg-white/80 py-8 shadow-[0_-8px_30px_-12px_rgba(0,102,255,0.06)]">
       <div className="mx-auto flex max-w-[1320px] flex-col flex-wrap items-start justify-between gap-5 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
-        {/* Tapto Logo */}
+        {/* Seamless Transparent Tapto Logo */}
         <Link href="/" className="inline-flex shrink-0 items-center">
-          <Image
-            src="/assets/tapto-logo.jpg"
+          <img
+            src={logoSrc}
             alt="Tapto Contactless — Smart NFC and QR Hardware Bengaluru"
-            width={160}
-            height={55}
-            className="h-8 w-auto object-contain mix-blend-multiply"
+            onError={() => {
+              if (logoSrc !== "/assets/tapto-logo.jpg") {
+                setLogoSrc("/assets/tapto-logo.jpg");
+              }
+            }}
+            className="h-8 w-auto object-contain brightness-[1.04] contrast-[1.08] mix-blend-multiply"
           />
         </Link>
 
-        {/* Vertical Divider + Email */}
-        <div className="flex items-center gap-4 lg:border-l lg:border-slate-200 lg:pl-6">
+        {/* Vertical Divider + Brand & Email */}
+        <div className="flex flex-wrap items-center gap-3 lg:border-l lg:border-slate-200 lg:pl-6">
+          <span className="text-xs font-bold text-[#071324] sm:text-sm">
+            Tapto NFC Solutions
+          </span>
+          <span className="text-slate-300">•</span>
           <a
             href="mailto:taptonfcsolutions@gmail.com"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#071324]/80 transition-colors hover:text-[#0066FF] sm:text-sm"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#071324]/80 transition-colors hover:text-[#0066FF] sm:text-sm"
           >
             <Mail className="h-4 w-4 text-[#0066FF]" />
             <span>taptonfcsolutions@gmail.com</span>
@@ -56,10 +64,10 @@ export default function Footer() {
             Follow Us
           </span>
           <a
-            href="https://instagram.com"
+            href="https://www.instagram.com/taptonfcsolutions/"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Follow Tapto on Instagram"
+            aria-label="Tapto on Instagram"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-[#F8FAFC] text-[#071324] transition-colors hover:border-[#0066FF]/40 hover:text-[#0066FF]"
           >
             <InstagramIcon className="h-4 w-4" />

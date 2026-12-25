@@ -1,5 +1,5 @@
 import React from "react";
-import { FLAGSHIP_STANDS, TAPTO_FAQS } from "@/lib/tapto-data";
+import { FLAGSHIP_STANDS } from "@/lib/tapto-data";
 
 export default function JsonLd() {
   const organizationId = "https://tapto.co.in/#organization";
@@ -20,6 +20,8 @@ export default function JsonLd() {
         },
         foundingDate: "2026-10",
         telephone: "+91-63603-70631",
+        email: "taptonfcsolutions@gmail.com",
+        sameAs: ["https://www.instagram.com/taptonfcsolutions/"],
         address: {
           "@type": "PostalAddress",
           streetAddress: "Jayanagar",
@@ -45,17 +47,6 @@ export default function JsonLd() {
           "@id": organizationId,
         },
       })),
-      {
-        "@type": "FAQPage",
-        mainEntity: TAPTO_FAQS.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      },
     ],
   };
 

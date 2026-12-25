@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
@@ -12,12 +11,24 @@ const NAV_LINKS = [
   { label: "Custom Orders", href: "/custom" },
   { label: "Clients", href: "/clients" },
   { label: "About Us", href: "/about" },
+  { label: "FAQs", href: "/faq" },
   { label: "Contact Us", href: "/contact" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [logoSrc, setLogoSrc] = useState("/assets/tapto-logo.png");
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const isLinkActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -25,21 +36,29 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-100 bg-white">
+    <header
+      className={`sticky top-0 z-40 w-full transition-colors duration-200 ${
+        isScrolled
+          ? "border-b border-slate-100 bg-white/95 shadow-xs"
+          : "border-b border-white/60 bg-white/80 backdrop-blur-md"
+      }`}
+    >
       <div className="mx-auto flex h-[76px] max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Left: Tapto Logo */}
+        {/* Left: Seamless Transparent Tapto Logo */}
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
           className="flex shrink-0 items-center"
         >
-          <Image
-            src="/assets/tapto-logo.jpg"
+          <img
+            src={logoSrc}
             alt="Tapto — Smart NFC and QR Counter Stands Bengaluru"
-            width={220}
-            height={76}
-            priority
-            className="h-9 w-auto object-contain mix-blend-multiply sm:h-10"
+            onError={() => {
+              if (logoSrc !== "/assets/tapto-logo.jpg") {
+                setLogoSrc("/assets/tapto-logo.jpg");
+              }
+            }}
+            className="h-9 w-auto object-contain brightness-[1.04] contrast-[1.08] mix-blend-multiply sm:h-10"
           />
         </Link>
 
@@ -71,7 +90,7 @@ export default function Navbar() {
           <Link
             href="/order"
             onClick={() => setMobileOpen(false)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0066FF] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#0052CC] active:scale-[0.97] sm:px-6 sm:py-2.5 sm:text-sm"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0066FF] px-4 py-2 text-xs font-semibold text-white shadow-md shadow-[#0066FF]/20 transition-all hover:bg-[#0052CC] active:scale-[0.97] sm:px-6 sm:py-2.5 sm:text-sm"
           >
             <span>Order Now</span>
             <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

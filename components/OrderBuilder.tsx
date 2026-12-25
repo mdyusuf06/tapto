@@ -245,16 +245,16 @@ function OrderBuilderInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] py-10 sm:py-16">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen py-10 sm:py-16">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
         {/* Page Header */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto mb-8 max-w-2xl text-center sm:mb-12"
+          initial={{ y: 12 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto mb-8 max-w-2xl text-center sm:mb-10"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[11px] font-bold tracking-wider text-[#0066FF] uppercase">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white bg-white/95 px-4 py-1.5 text-[11px] font-bold tracking-wider text-[#0066FF] uppercase shadow-xs">
             TAPTO ORDER BUILDER • BENGALURU
           </span>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#071324] sm:text-5xl">
@@ -267,102 +267,81 @@ function OrderBuilderInner() {
           </p>
         </motion.div>
 
-        {/* Step 1: Product Selector Cards */}
-        <div className="mb-8">
-          <p className="mb-3 px-1 text-xs font-bold tracking-wider text-slate-500 uppercase">
-            1. Choose Your Product
-          </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-            {ORDER_PRODUCTS.map((item) => {
-              const isSelected = selectedProduct === item.id;
-              return (
-                <motion.button
-                  key={item.id}
-                  type="button"
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => {
-                    setProductOverride({ param: productParam, value: item.id });
-                    setErrorMsg(null);
-                  }}
-                  className={`relative flex cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-all hover:-translate-y-0.5 ${
-                    isSelected
-                      ? "border-[#0066FF] bg-white ring-2 ring-[#0066FF]/20 shadow-[0_14px_30px_-10px_rgba(0,102,255,0.2)]"
-                      : "border-slate-200/90 bg-white hover:border-slate-300"
-                  }`}
-                >
-                  <div>
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-[#F8FAFC] p-1.5">
-                        <img
-                          src={item.image}
-                          alt={`${item.name} — Tapto NFC & QR hardware preview`}
-                          className="h-full w-full object-contain"
-                        />
-                      </div>
-                      {item.badge ? (
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                            item.badgeVariant === "blue"
-                              ? "bg-[#0066FF] text-white"
-                              : "border border-amber-400/40 bg-amber-500/15 text-amber-800"
-                          }`}
-                        >
-                          {item.badgeVariant === "blue" ? (
-                            <Sparkles className="h-2.5 w-2.5" />
-                          ) : (
-                            <Star className="h-2.5 w-2.5 fill-amber-500 text-amber-600" />
-                          )}
-                          {item.badge}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center rounded-full bg-[#071324] px-2.5 py-1 text-[10px] font-bold text-white">
-                          Bespoke
-                        </span>
-                      )}
-                    </div>
-                    <h2 className="text-sm leading-snug font-bold text-[#071324]">
-                      {item.name}
-                    </h2>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                      {item.shortDesc}
-                    </p>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
-                    <span
-                      className={`text-[11px] font-bold ${
-                        isSelected ? "text-[#0066FF]" : "text-slate-400"
-                      }`}
-                    >
-                      {isSelected ? "Selected" : "Select model"}
-                    </span>
-                    <span
-                      className={`flex h-4 w-4 items-center justify-center rounded-full border ${
-                        isSelected
-                          ? "border-[#0066FF] bg-[#0066FF]"
-                          : "border-slate-300 bg-white"
-                      }`}
-                    >
-                      {isSelected && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                      )}
-                    </span>
-                  </div>
-                </motion.button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Step 2: Order Configuration Form */}
+        {/* Clean Floating White Configurator Card */}
         <motion.form
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ y: 12 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           onSubmit={handleSubmit}
-          className="rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-[0_20px_40px_-15px_rgba(7,19,36,0.06)] sm:rounded-[36px] sm:p-10"
+          className="rounded-[32px] border border-white bg-white/95 p-6 shadow-[0_20px_50px_-15px_rgba(0,102,255,0.14)] sm:p-10"
         >
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-6">
+          {/* Step 1: 4 Selectable Product Cards */}
+          <div className="mb-8">
+            <p className="mb-3 text-xs font-bold tracking-wider text-slate-500 uppercase">
+              1. Choose Your Product
+            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+              {ORDER_PRODUCTS.map((item) => {
+                const isSelected = selectedProduct === item.id;
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => {
+                      setProductOverride({ param: productParam, value: item.id });
+                      setErrorMsg(null);
+                    }}
+                    className={`relative flex min-h-[120px] cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
+                      isSelected
+                        ? "border-transparent bg-[#F2F7FF] ring-2 ring-[#0066FF]"
+                        : "border-slate-200/80 bg-white hover:border-[#0066FF]/35"
+                    }`}
+                  >
+                    <div>
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-white p-1.5">
+                          <img
+                            src={item.image}
+                            alt={`${item.name} — Tapto NFC & QR hardware preview`}
+                            className="h-full w-full object-contain"
+                          />
+                        </div>
+                        {item.badge ? (
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                              item.badgeVariant === "blue"
+                                ? "bg-[#0066FF] text-white"
+                                : "border border-amber-400/40 bg-amber-500/15 text-amber-800"
+                            }`}
+                          >
+                            {item.badgeVariant === "blue" ? (
+                              <Sparkles className="h-2.5 w-2.5" />
+                            ) : (
+                              <Star className="h-2.5 w-2.5 fill-amber-500 text-amber-600" />
+                            )}
+                            {item.badge}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded-full bg-[#071324] px-2.5 py-1 text-[10px] font-bold text-white">
+                            Bespoke
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="text-sm leading-snug font-bold text-[#071324]">
+                        {item.name}
+                      </h2>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                        {item.shortDesc}
+                      </p>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
             <div>
               <p className="text-xs font-bold tracking-wider text-[#0066FF] uppercase">
                 2. Business &amp; Stand Details
@@ -375,7 +354,7 @@ function OrderBuilderInner() {
               href="https://wa.me/916360370631"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#F4F7FB] px-3.5 py-2 text-xs font-semibold text-[#071324] transition-colors hover:bg-slate-200/70"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#F4F8FF] px-3.5 py-2 text-xs font-semibold text-[#071324] transition-colors hover:bg-blue-100/70"
             >
               <MessageCircle className="h-3.5 w-3.5 text-[#0066FF]" />
               Questions? +91 63603 70631
@@ -638,7 +617,7 @@ function OrderBuilderInner() {
               type="submit"
               whileTap={{ scale: 0.97 }}
               disabled={isSubmitting}
-              className="inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0066FF] text-base font-bold text-white shadow-lg shadow-[#0066FF]/25 transition-colors hover:bg-[#0052CC] disabled:opacity-60"
+              className="inline-flex min-h-[54px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0066FF] text-base font-bold text-white shadow-lg shadow-[#0066FF]/25 transition-colors hover:bg-[#0052CC] disabled:opacity-60"
             >
               {isSubmitting ? (
                 <>
@@ -689,7 +668,7 @@ export default function OrderBuilder() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F4F7FB] py-20">
+        <div className="flex min-h-screen items-center justify-center py-20">
           <Loader2 className="h-7 w-7 animate-spin text-[#0066FF]" />
         </div>
       }
