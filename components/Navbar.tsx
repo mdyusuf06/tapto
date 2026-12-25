@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
@@ -18,7 +18,50 @@ const NAV_LINKS = [
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
   const [logoSrc, setLogoSrc] = useState("/assets/tapto-logo.png");
+  const lastScrollYRef = useRef(0);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    lastScrollYRef.current = Math.max(0, window.scrollY);
+
+    const handleScroll = () => {
+      const currentY = Math.max(0, window.scrollY);
+      const prevY = lastScrollYRef.current;
+
+      if (idleTimerRef.current) {
+        clearTimeout(idleTimerRef.current);
+      }
+
+      if (currentY < 60) {
+        setIsVisible(true);
+        lastScrollYRef.current = currentY;
+      } else if (currentY < prevY) {
+        setIsVisible(true);
+        lastScrollYRef.current = currentY;
+      } else if (currentY > prevY + 10) {
+        if (window.innerWidth < 768) {
+          setIsVisible(false);
+        } else {
+          setIsVisible(true);
+        }
+        lastScrollYRef.current = currentY;
+      }
+
+      idleTimerRef.current = setTimeout(() => {
+        setIsVisible(true);
+      }, 600);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (idleTimerRef.current) {
+        clearTimeout(idleTimerRef.current);
+      }
+    };
+  }, []);
 
   const isLinkActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -26,7 +69,13 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-2.5 z-50 px-3 sm:top-3 sm:px-6">
+    <header
+      className={`fixed top-3 right-0 left-0 z-50 px-4 transition-transform duration-300 ease-out will-change-transform sm:px-6 ${
+        isVisible || mobileOpen
+          ? "translate-y-0"
+          : "-translate-y-[140%] md:translate-y-0"
+      }`}
+    >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between rounded-full border border-white bg-white/90 px-3 shadow-[0_8px_30px_rgba(0,102,255,0.06)] backdrop-blur-md sm:h-16 sm:px-6">
         {/* Left: Seamless Transparent Tapto Logo */}
         <Link

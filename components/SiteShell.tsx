@@ -12,6 +12,7 @@ export default function SiteShell({
 }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
+  const isHome = pathname === "/";
 
   if (isAdmin) {
     return <>{children}</>;
@@ -20,7 +21,9 @@ export default function SiteShell({
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#071324]">
       <Navbar />
-      <div className="flex-1">{children}</div>
+      <div className={isHome ? "flex-1" : "flex-1 pt-16 sm:pt-20"}>
+        {children}
+      </div>
       <Footer />
     </div>
   );

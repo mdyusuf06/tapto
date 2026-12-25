@@ -35,7 +35,7 @@ export default function HeroSection() {
           "radial-gradient(ellipse 65% 65% at 72% 45%, rgba(208, 226, 255, 0.55) 0%, rgba(235, 243, 255, 0.25) 55%, transparent 80%), radial-gradient(ellipse 50% 45% at 15% 20%, rgba(226, 238, 255, 0.45) 0%, transparent 70%), radial-gradient(rgba(0, 102, 255, 0.045) 1px, transparent 1px)",
         backgroundSize: "100% 100%, 100% 100%, 24px 24px",
       }}
-      className="relative -mt-[76px] w-full overflow-hidden pt-20 pb-8 md:pt-28 md:pb-16"
+      className="relative w-full overflow-hidden pt-24 pb-8 md:pt-28 md:pb-16"
     >
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-3 md:gap-6 lg:grid-cols-12 lg:gap-8">
