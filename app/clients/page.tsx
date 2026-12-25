@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ClientGallery from "@/components/ClientGallery";
+import TestimonialCarousel from "@/components/TestimonialCarousel";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -15,8 +16,9 @@ export const metadata: Metadata = {
 
 export default function ClientsPage() {
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen pb-16 md:pb-8">
       <ClientGallery />
+      <TestimonialCarousel className="mx-auto mt-14 mb-8 w-full max-w-6xl px-4" />
     </main>
   );
 }

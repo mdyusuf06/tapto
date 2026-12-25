@@ -49,7 +49,7 @@ export default function AboutSection() {
             <p>
               Founded in Bengaluru by{" "}
               <strong className="font-semibold text-[#071324]">
-                V S Mohammed Yusuf
+                Mohammed Yusuf
               </strong>{" "}
               in October 2026, Tapto set out to replace clunky checkout friction
               with effortless one-tap interactions—scaling to{" "}

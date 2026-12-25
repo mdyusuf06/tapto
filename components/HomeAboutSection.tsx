@@ -38,7 +38,7 @@ export default function HomeAboutSection() {
           <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
             Founded in Bengaluru by{" "}
             <strong className="font-semibold text-[#071324]">
-              V S Mohammed Yusuf
+              Mohammed Yusuf
             </strong>
             , Tapto set out to replace clunky checkout friction with effortless
             one-tap smart hardware—delivering{" "}

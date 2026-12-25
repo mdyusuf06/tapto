@@ -17,7 +17,7 @@ export default function JsonLd() {
         image: "https://tapto.co.in/assets/tapto-logo.png",
         founder: {
           "@type": "Person",
-          name: "V S Mohammed Yusuf",
+          name: "Mohammed Yusuf",
         },
         foundingDate: "2026-10",
         telephone: "+91-63603-70631",

@@ -16,53 +16,50 @@ interface TestimonialItem {
 
 const TESTIMONIALS: TestimonialItem[] = [
   {
-    id: "play-salon",
-    brand: "Play Salon Indiranagar",
-    location: "Indiranagar, Bengaluru",
-    standModel: "Tapto Custom + Tapto Duo",
+    id: "blr-brewing-co",
+    brand: "BLR Brewing Co",
+    location: "Bengaluru",
+    standModel: "All 7 Outlets · Tapto Duo Custom Branded Stands",
     quote:
-      "Every guest at our billing desk notices the custom Play stand immediately. A quick tap before they step out has turned our post-appointment checkouts into steady 5-star Google reviews and Instagram follows.",
-    image: "/assets/clients/client-1.jpeg",
+      "Peak weekend rush leaves zero time to spell out review links. Tapto stands across all 7 of our outlets handle hundreds of taps effortlessly with zero charging or maintenance.",
+    image:
+      "https://hdyzoytmnbjlmxodjhoi.supabase.co/storage/v1/object/public/client-stands/blr-brewing-co-1798207899223-1.jpg",
   },
   {
     id: "big-bean-cafe",
     brand: "Big Bean Café",
     location: "Bengaluru",
-    standModel: "Tapto Duo & Google Review Stands",
+    standModel: "All 7 Outlets · Tapto Duo & Google Review Stands",
     quote:
-      "Customers used to forget leaving a review once they walked out. With Tapto sitting right on the counter and tables, guests tap once and drop a review in seconds without downloading any app.",
-    image: "/assets/clients/client-6.jpeg",
+      "Customers used to forget leaving a review once they walked out. With Tapto sitting right on the counter across all 7 outlets, guests tap once and drop a review in seconds without downloading any app.",
+    image:
+      "https://hdyzoytmnbjlmxodjhoi.supabase.co/storage/v1/object/public/client-stands/big-bean-cafe-1798207412989-1.jpg",
   },
   {
-    id: "toni-and-guy",
-    brand: "Toni & Guy Essensuals",
-    location: "Jayanagar, Bengaluru",
-    standModel: "Tapto Duo (Google Review + Instagram)",
-    quote:
-      "The finish blends cleanly into our reception aesthetic while giving clients an effortless dual tap for Google reviews and our salon handle.",
-    image: "/assets/clients/client-2.jpeg",
-  },
-  {
-    id: "blr-brewing-co",
-    brand: "BLR Brewing Co",
+    id: "zed-the-baker",
+    brand: "Zed The Baker",
     location: "Bengaluru",
-    standModel: "Tapto Duo Custom Branded Stand",
+    standModel: "4 Outlets · Tapto Duo Custom Gold Stands",
     quote:
-      "Peak weekend rush leaves zero time to spell out Wi-Fi menus or review links. Tapto stands handle hundreds of taps effortlessly with zero charging or maintenance.",
+      "Our custom stands blend right into the bakery counter aesthetic. Rolled out across 4 outlets, they make it effortless for guests to review us on Google and follow our Instagram.",
     image: "/assets/clients/client-3.jpeg",
   },
   {
-    id: "manah-cafe",
-    brand: "Manah Café & Pilates",
+    id: "beanlore",
+    brand: "Beanlore",
     location: "Bengaluru",
-    standModel: "Tapto's Google Review Stand",
+    standModel: "Tapto's Google Review & Duo Stands",
     quote:
-      "Clean, compact 6×4 inch counter footprint that matches our studio space and helps every visitor leave feedback before leaving.",
-    image: "/assets/clients/client-4.jpeg",
+      "Super clean countertop footprint that looks great beside our coffee bar and turns happy walk-ins into instant 5-star Google reviews.",
+    image: "/assets/clients/client-6.jpeg",
   },
 ];
 
-export default function TestimonialCarousel() {
+export default function TestimonialCarousel({
+  className = "mx-auto w-full max-w-[1320px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8",
+}: {
+  className?: string;
+}) {
   const [activeIdx, setActiveIdx] = useState(0);
   const current = TESTIMONIALS[activeIdx];
 
@@ -77,7 +74,7 @@ export default function TestimonialCarousel() {
   return (
     <section
       aria-label="Client Testimonials"
-      className="mx-auto w-full max-w-[1320px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8"
+      className={className}
     >
       <motion.div
         initial={{ y: 12 }}
