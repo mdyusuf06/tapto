@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import ClientGallery from "@/components/ClientGallery";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export const metadata: Metadata = {
   title: "Client Installations Across Bengaluru & India",
   description:

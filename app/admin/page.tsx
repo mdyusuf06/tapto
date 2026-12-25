@@ -11,6 +11,7 @@ import {
   Crop,
   Edit3,
   Images,
+  Loader2,
   Lock,
   LogOut,
   Plus,
@@ -113,6 +114,8 @@ export default function AdminPage() {
 
   // Inline Edit State (supports editing text + multiple photos for existing brand)
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [savingEditId, setSavingEditId] = useState<string | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
   const [editOriginalName, setEditOriginalName] = useState("");
   const [editName, setEditName] = useState("");
   const [editCategory, setEditCategory] = useState<
@@ -120,6 +123,32 @@ export default function AdminPage() {
   >(UPLOAD_CATEGORIES[0]);
   const [editProduct, setEditProduct] = useState("");
   const [editImages, setEditImages] = useState<string[]>([]);
+  const [healthState, setHealthState] = useState<{
+    ok: boolean;
+    label: string;
+  } | null>(null);
+
+  const checkHealth = useCallback(async () => {
+    try {
+      const res = await fetch("/api/health", { cache: "no-store" });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        table?: { status?: string; error?: string };
+        storage?: { status?: string; error?: string };
+      };
+      if (res.ok && data.ok) {
+        setHealthState({ ok: true, label: "Supabase DB & Storage Connected" });
+      } else {
+        const msg =
+          data.table?.error ||
+          data.storage?.error ||
+          "Supabase connection error";
+        setHealthState({ ok: false, label: msg });
+      }
+    } catch {
+      setHealthState({ ok: false, label: "Unable to check /api/health" });
+    }
+  }, []);
 
   const fetchClients = useCallback(async () => {
     try {
@@ -155,13 +184,14 @@ export default function AdminPage() {
       await fetchClients();
       if (active) {
         setSavedPasscode(existingSession);
+        void checkHealth();
       }
     }
     restoreSession();
     return () => {
       active = false;
     };
-  }, [fetchClients]);
+  }, [fetchClients, checkHealth]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,7 +207,7 @@ export default function AdminPage() {
         window.sessionStorage.setItem(SESSION_PASSCODE_KEY, passcode);
         setSavedPasscode(passcode);
         setPasscode("");
-        await fetchClients();
+        await Promise.all([fetchClients(), checkHealth()]);
       } else {
         setAuthError("Incorrect passcode. Default is tapto2026.");
       }
@@ -186,7 +216,7 @@ export default function AdminPage() {
         window.sessionStorage.setItem(SESSION_PASSCODE_KEY, passcode);
         setSavedPasscode(passcode);
         setPasscode("");
-        await fetchClients();
+        await Promise.all([fetchClients(), checkHealth()]);
       } else {
         setAuthError("Unable to verify passcode.");
       }
@@ -456,6 +486,7 @@ export default function AdminPage() {
 
   const startEdit = (client: ClientDeployment) => {
     setEditingId(client.id);
+    setEditError(null);
     setEditOriginalName(client.companyName);
     setEditName(client.companyName);
     setEditCategory(client.category);
@@ -521,10 +552,12 @@ export default function AdminPage() {
   };
 
   const saveEdit = async (id: string) => {
-    if (!savedPasscode) return;
+    if (!savedPasscode || savingEditId) return;
+    setSavingEditId(id);
+    setEditError(null);
     setErrorBanner(null);
     try {
-      const res = await fetch("/api/clients", {
+      const res = await fetch(`/api/clients/${encodeURIComponent(id)}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -548,12 +581,23 @@ export default function AdminPage() {
         setClients(data.clients);
         if (typeof data.dbCount === "number") setDbCount(data.dbCount);
         setEditingId(null);
+        setEditError(null);
         setStatusMessage("Updated client in Supabase.");
       } else {
-        setErrorBanner(data.error || "Failed to update client in Supabase.");
+        const errText =
+          data.error || `Failed to update client (HTTP ${res.status}).`;
+        setEditError(errText);
+        setErrorBanner(errText);
       }
-    } catch {
-      setErrorBanner("Network error while updating client.");
+    } catch (err) {
+      const errText =
+        err instanceof Error
+          ? err.message
+          : "Network error while updating client.";
+      setEditError(errText);
+      setErrorBanner(errText);
+    } finally {
+      setSavingEditId(null);
     }
   };
 
@@ -646,14 +690,32 @@ export default function AdminPage() {
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] px-3.5 py-1.5 text-xs font-semibold text-[#071324]/75 hover:text-[#071324]"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Lock</span>
-          </button>
+          <div className="flex items-center gap-3">
+            {healthState && (
+              <span
+                className={`hidden items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold sm:inline-flex ${
+                  healthState.ok
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "border-red-200 bg-red-50 text-red-700"
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    healthState.ok ? "bg-emerald-500" : "bg-red-500"
+                  }`}
+                />
+                <span>{healthState.ok ? "Supabase Connected" : healthState.label}</span>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] px-3.5 py-1.5 text-xs font-semibold text-[#071324]/75 hover:text-[#071324]"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Lock</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -914,7 +976,7 @@ export default function AdminPage() {
                 </p>
               </div>
               <Link
-                href="/#client-wall"
+                href="/clients"
                 className="text-xs font-semibold text-[#0066FF] hover:underline"
               >
                 View Live Wall →
@@ -1027,18 +1089,32 @@ export default function AdminPage() {
                           <>
                             <button
                               type="button"
+                              disabled={savingEditId === client.id}
                               onClick={() => saveEdit(client.id)}
                               title="Save changes"
-                              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg bg-[#0066FF] px-3 text-xs font-semibold text-white"
+                              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#0066FF] px-3 text-xs font-semibold text-white disabled:opacity-60"
                             >
-                              <Check className="h-3.5 w-3.5" />
-                              <span>Save</span>
+                              {savingEditId === client.id ? (
+                                <>
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  <span>Saving...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Check className="h-3.5 w-3.5" />
+                                  <span>Save</span>
+                                </>
+                              )}
                             </button>
                             <button
                               type="button"
-                              onClick={() => setEditingId(null)}
+                              disabled={savingEditId === client.id}
+                              onClick={() => {
+                                setEditingId(null);
+                                setEditError(null);
+                              }}
                               title="Cancel"
-                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#071324]"
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#071324] disabled:opacity-50"
                             >
                               <X className="h-3.5 w-3.5" />
                             </button>
@@ -1087,6 +1163,11 @@ export default function AdminPage() {
                     {/* Multi-Photo Manager Drawer inside Edit Mode */}
                     {isEditing && (
                       <div className="mt-3.5 border-t border-[#E2E8F0] pt-3.5">
+                        {editError && (
+                          <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                            {editError}
+                          </div>
+                        )}
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-mono text-[11px] font-bold text-[#071324]/75">
                             Brand Photos ({editImages.length})

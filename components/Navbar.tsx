@@ -69,7 +69,7 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Right: Order Now Cobalt Pill + Sign In Link + Mobile Hamburger */}
+        {/* Right: Order Now Cobalt Pill + Mobile Hamburger */}
         <div className="flex items-center gap-2.5 sm:gap-3.5">
           <Link
             href="/order"
@@ -78,14 +78,6 @@ export default function Navbar() {
           >
             <span>Order Now</span>
             <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-          </Link>
-
-          <Link
-            href="/admin"
-            onClick={() => setMobileOpen(false)}
-            className="hidden px-2 py-1.5 text-sm font-semibold text-[#071324]/80 transition-colors hover:text-[#0066FF] sm:inline-flex"
-          >
-            Sign In
           </Link>
 
           <button
@@ -134,13 +126,6 @@ export default function Navbar() {
                 </Link>
               );
             })}
-            <Link
-              href="/admin"
-              onClick={() => setMobileOpen(false)}
-              className="mt-1 flex min-h-[48px] items-center rounded-xl border-t border-slate-100 px-3 pt-2 text-sm font-semibold text-[#071324]/80 hover:text-[#0066FF]"
-            >
-              Sign In
-            </Link>
           </nav>
         </div>
       </div>
