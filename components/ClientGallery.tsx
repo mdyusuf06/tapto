@@ -2,8 +2,9 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import ImageLightbox from "@/components/ImageLightbox";
 import TrustedBrandsMarquee from "@/components/TrustedBrandsMarquee";
 import {
   CLIENT_CATEGORIES,
@@ -41,14 +42,6 @@ export default function ClientGallery() {
     return () => {
       active = false;
     };
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightboxClient(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   const filteredClients = useMemo(() => {
@@ -168,7 +161,7 @@ export default function ClientGallery() {
                 }}
                 whileTap={{ scale: 0.985 }}
                 onClick={() => openLightbox(client, activeIndex)}
-                className="group swiss-card-hover cursor-pointer overflow-hidden rounded-[24px] p-2.5 hover:-translate-y-1 sm:p-3.5"
+                className="group swiss-card-hover cursor-zoom-in overflow-hidden rounded-[24px] p-2.5 hover:-translate-y-1 sm:p-3.5"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F8FAFC] sm:rounded-2xl">
                   {isDataUrl ? (
@@ -246,90 +239,25 @@ export default function ClientGallery() {
         </div>
       </div>
 
-      {/* Clean Mobile-Friendly Lightbox Modal */}
-      <AnimatePresence>
-        {lightboxClient && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            onClick={() => setLightboxClient(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#071324]/75 p-4"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-3.5 shadow-2xl sm:p-5"
-            >
-              <button
-                type="button"
-                aria-label="Close photo"
-                onClick={() => setLightboxClient(null)}
-                className="absolute top-5 right-5 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-[#071324] shadow-md hover:bg-[#F8FAFC]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#F8FAFC]">
-                <img
-                  src={lightboxPhotos[lightboxIndex] || lightboxClient.image}
-                  alt={`Tapto ${lightboxClient.productGiven} installed at ${lightboxClient.companyName} Bengaluru`}
-                  className="h-full w-full object-cover"
-                />
-
-                {lightboxPhotos.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      aria-label="Previous photo"
-                      onClick={() =>
-                        setLightboxIndex(
-                          (i) =>
-                            (i - 1 + lightboxPhotos.length) %
-                            lightboxPhotos.length
-                        )
-                      }
-                      className="absolute top-1/2 left-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#071324] shadow-md"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Next photo"
-                      onClick={() =>
-                        setLightboxIndex(
-                          (i) => (i + 1) % lightboxPhotos.length
-                        )
-                      }
-                      className="absolute top-1/2 right-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#071324] shadow-md"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                  </>
-                )}
-              </div>
-
-              <div className="px-2 pt-4 pb-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#0066FF]">
-                    {lightboxClient.category}
-                  </span>
-                  <span className="rounded-full bg-[#F4F7FB] px-3 py-1 text-xs font-semibold text-[#071324]/75">
-                    {lightboxClient.productGiven}
-                  </span>
-                </div>
-                <h3 className="mt-1.5 text-xl font-extrabold text-[#071324]">
-                  {lightboxClient.companyName}
-                </h3>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Full-Screen Image Lightbox */}
+      <ImageLightbox
+        src={
+          lightboxClient
+            ? lightboxPhotos[lightboxIndex] || lightboxClient.image
+            : null
+        }
+        alt={
+          lightboxClient
+            ? `Tapto ${lightboxClient.productGiven} installed at ${lightboxClient.companyName} Bengaluru`
+            : undefined
+        }
+        caption={lightboxClient?.companyName}
+        subcaption={lightboxClient?.productGiven}
+        images={lightboxPhotos}
+        activeIndex={lightboxIndex}
+        onIndexChange={setLightboxIndex}
+        onClose={() => setLightboxClient(null)}
+      />
     </section>
   );
 }

@@ -1,13 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
+import ImageLightbox from "@/components/ImageLightbox";
 import { CUSTOM_GALLERY_IMAGES } from "@/lib/tapto-data";
 
 export default function BespokeSection() {
+  const [lightboxImage, setLightboxImage] = useState<{
+    src: string;
+    alt: string;
+  } | null>(null);
   return (
     <section
       id="tapto-custom"
@@ -121,8 +126,11 @@ export default function BespokeSection() {
         {/* Bottom 3-Column Visual Gallery: Smooth Horizontal Swipe Carousel on Mobile / 3-Col Grid on Desktop */}
         <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 md:mx-0 md:mt-8 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
           {CUSTOM_GALLERY_IMAGES.map((img, idx) => (
-            <motion.div
+            <motion.button
               key={img.src}
+              type="button"
+              onClick={() => setLightboxImage({ src: img.src, alt: img.alt })}
+              aria-label={`View larger image: ${img.alt}`}
               initial={{ y: 12 }}
               whileInView={{ y: 0 }}
               viewport={{ once: true, amount: "some" }}
@@ -131,7 +139,7 @@ export default function BespokeSection() {
                 delay: idx * 0.06,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="relative aspect-[4/3] min-w-[82vw] shrink-0 snap-center overflow-hidden rounded-[20px] border-2 border-white bg-white shadow-[0_12px_32px_-12px_rgba(0,102,255,0.14)] transition-transform duration-300 hover:-translate-y-1 md:min-w-0 md:rounded-[24px]"
+              className="group relative aspect-[4/3] min-w-[82vw] shrink-0 snap-center cursor-zoom-in overflow-hidden rounded-[20px] border-2 border-white bg-white shadow-[0_12px_32px_-12px_rgba(0,102,255,0.14)] transition-transform duration-300 hover:-translate-y-1 md:min-w-0 md:rounded-[24px]"
             >
               <Image
                 src={img.src}
@@ -139,12 +147,19 @@ export default function BespokeSection() {
                 fill
                 loading="lazy"
                 sizes="(max-width: 768px) 82vw, 33vw"
-                className="object-cover"
+                className="object-cover transition-transform duration-300 group-hover:scale-105"
               />
-            </motion.div>
+            </motion.button>
           ))}
         </div>
       </div>
+
+      <ImageLightbox
+        src={lightboxImage?.src ?? null}
+        alt={lightboxImage?.alt}
+        caption={lightboxImage?.alt}
+        onClose={() => setLightboxImage(null)}
+      />
     </section>
   );
 }

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Star } from "lucide-react";
+import ImageLightbox from "@/components/ImageLightbox";
 
 interface StandCardConfig {
   id: string;
@@ -16,7 +17,6 @@ interface StandCardConfig {
   image: string;
   badge: string;
   badgeVariant: "gold" | "blue";
-  borderVariant: "default" | "highlight-blue" | "highlight-gold";
 }
 
 const STAND_CARDS: StandCardConfig[] = [
@@ -35,7 +35,6 @@ const STAND_CARDS: StandCardConfig[] = [
     image: "/assets/google-review-3d.png",
     badge: "Best Selling",
     badgeVariant: "gold",
-    borderVariant: "default",
   },
   {
     id: "payment",
@@ -52,7 +51,6 @@ const STAND_CARDS: StandCardConfig[] = [
     image: "/assets/payment-stand-3d.png",
     badge: "Newly Launched",
     badgeVariant: "blue",
-    borderVariant: "highlight-blue",
   },
   {
     id: "dual",
@@ -69,13 +67,20 @@ const STAND_CARDS: StandCardConfig[] = [
     image: "/assets/duo-stand-3d.png",
     badge: "Best Selling",
     badgeVariant: "gold",
-    borderVariant: "highlight-gold",
   },
 ];
 
 export default function FlagshipSection() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [lightbox, setLightbox] = useState<{
+    src: string;
+    title: string;
+  } | null>(null);
+
+  const openLightbox = (src: string, title: string) => {
+    setLightbox({ src, title });
+  };
 
   const handleScroll = () => {
     const el = scrollRef.current;
@@ -130,15 +135,12 @@ export default function FlagshipSection() {
         className="mobile-carousel -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-3 md:gap-7 md:overflow-visible md:px-0 md:pb-0"
       >
         {STAND_CARDS.map((card, idx) => {
-          const isBlue = card.borderVariant === "highlight-blue";
-          const isGold = card.borderVariant === "highlight-gold";
           const isNew = card.badgeVariant === "blue";
-
-          const cardBorderClass = isBlue
-            ? "border-2 border-[#0066FF] shadow-[0_18px_45px_-12px_rgba(0,102,255,0.18)]"
-            : isGold
-              ? "border border-[#F2C94C]/60 shadow-[0_14px_40px_-15px_rgba(7,19,36,0.08)]"
-              : "border border-slate-200/80 shadow-[0_14px_40px_-15px_rgba(7,19,36,0.08)]";
+          const badgeClassName = `inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider uppercase ${
+            isNew
+              ? "bg-[#0066FF] text-white shadow-sm"
+              : "border border-amber-400/40 bg-amber-500/15 text-amber-800"
+          }`;
 
           return (
             <motion.div
@@ -150,25 +152,12 @@ export default function FlagshipSection() {
                 delay: idx * 0.06,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className={`group flex w-[86vw] max-w-[360px] min-w-0 shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[24px] bg-white/95 p-4 transition-transform duration-300 hover:-translate-y-1 sm:p-5 md:w-auto md:max-w-none ${cardBorderClass}`}
+              className="group flex w-[86vw] max-w-[360px] min-w-0 shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[24px] border border-slate-200/80 bg-white/95 p-4 shadow-[0_14px_40px_-15px_rgba(7,19,36,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0066FF] hover:shadow-[0_18px_45px_-12px_rgba(0,102,255,0.18)] sm:p-5 md:w-auto md:max-w-none"
             >
               <div className="w-full min-w-0">
-                {/* Image Stage */}
-                <div className="relative mb-4 flex h-[210px] w-full items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-b from-[#F5F8FC] to-[#E9EFF7] p-4 sm:h-[240px] md:h-auto md:aspect-[4/3.6]">
-                  <Image
-                    src={card.image}
-                    alt={`${card.title} — 6×4 inch L-bend acrylic NFC and QR counter stand by Tapto Bengaluru`}
-                    width={540}
-                    height={540}
-                    className="max-h-full w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] transition-transform duration-300 group-hover:scale-105"
-                  />
-                  <span
-                    className={`absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider uppercase ${
-                      isNew
-                        ? "bg-[#0066FF] text-white shadow-sm"
-                        : "border border-amber-400/40 bg-amber-500/15 text-amber-800"
-                    }`}
-                  >
+                {/* Badge Row Above Image Stage */}
+                <div className="mb-2.5 flex items-center justify-between">
+                  <span className={badgeClassName}>
                     {isNew ? (
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
                     ) : (
@@ -177,6 +166,22 @@ export default function FlagshipSection() {
                     <span>{card.badge}</span>
                   </span>
                 </div>
+
+                {/* Click-to-Enlarge Image Stage */}
+                <button
+                  type="button"
+                  onClick={() => openLightbox(card.image, card.title)}
+                  aria-label={`View larger image of ${card.title}`}
+                  className="group/img relative mb-4 flex h-[210px] w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-b from-[#F5F8FC] to-[#E9EFF7] p-4 sm:h-[240px] md:h-auto md:aspect-[4/3.6]"
+                >
+                  <Image
+                    src={card.image}
+                    alt={`${card.title} — 6×4 inch L-bend acrylic NFC and QR counter stand by Tapto Bengaluru`}
+                    width={540}
+                    height={540}
+                    className="max-h-full w-auto object-contain drop-shadow-[0_18px_28px_rgba(7,19,36,0.10)] transition-transform duration-300 group-hover/img:scale-105"
+                  />
+                </button>
 
                 {/* Wrapped Text Block */}
                 <p className="mb-1 w-full min-w-0 text-[11px] font-bold whitespace-normal break-words text-[#0066FF]">
@@ -254,6 +259,13 @@ export default function FlagshipSection() {
           🚀 <strong className="font-semibold text-[#071324]">Bulk Ready</strong> — Multi-branch savings
         </span>
       </div>
+
+      <ImageLightbox
+        src={lightbox?.src ?? null}
+        alt={lightbox?.title}
+        caption={lightbox?.title}
+        onClose={() => setLightbox(null)}
+      />
     </section>
   );
 }
