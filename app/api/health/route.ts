@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { verifyAdminRequest } from "@/lib/adminSession";
 import { isSupabaseConfigured, supabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const dynamic = "force-dynamic";
@@ -6,21 +7,22 @@ export const revalidate = 0;
 
 const STORAGE_BUCKET = "client-stands";
 
-export async function GET() {
-  const hasUrl = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
-  const hasServiceRoleKey = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+export async function GET(request: NextRequest) {
+  const auth = await verifyAdminRequest(request);
+  if (!auth.authorized) {
+    return NextResponse.json(
+      { error: auth.status === 403 ? "Forbidden" : "Unauthorized" },
+      { status: auth.status, headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
+  }
 
   if (!isSupabaseConfigured) {
     return NextResponse.json(
       {
         ok: false,
         status: "misconfigured",
-        env: {
-          NEXT_PUBLIC_SUPABASE_URL: hasUrl,
-          SUPABASE_SERVICE_ROLE_KEY: hasServiceRoleKey,
-        },
-        table: { name: "client_installations", status: "error", error: "Missing Supabase env vars" },
-        storage: { bucket: STORAGE_BUCKET, status: "error", error: "Missing Supabase env vars" },
+        table: { name: "client_installations", status: "error" },
+        storage: { bucket: STORAGE_BUCKET, status: "error" },
       },
       { status: 500, headers: { "Cache-Control": "no-store, max-age=0" } }
     );
@@ -64,10 +66,6 @@ export async function GET() {
     {
       ok,
       status: ok ? "connected" : "degraded",
-      env: {
-        NEXT_PUBLIC_SUPABASE_URL: hasUrl,
-        SUPABASE_SERVICE_ROLE_KEY: hasServiceRoleKey,
-      },
       table: {
         name: "client_installations",
         status: tableStatus,

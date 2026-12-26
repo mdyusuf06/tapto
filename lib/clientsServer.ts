@@ -1,8 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import crypto from "crypto";
 import { ClientDeployment, DEFAULT_CLIENTS } from "@/lib/tapto-data";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import {
+  MAX_IMAGE_BYTES,
+  normalizeImageMime,
+  verifyImageMagicBytes,
+} from "@/lib/validation";
 
 export const STORAGE_BUCKET = "client-stands";
 const PUBLIC_URL_MARKER = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
@@ -14,12 +19,6 @@ export interface ClientInstallationRow {
   product_type: string;
   image_url: string;
   created_at: string;
-}
-
-export function isAdminAuthorized(request: NextRequest): boolean {
-  const expected = process.env.ADMIN_PASSCODE || "tapto2026";
-  const provided = request.headers.get("x-admin-passcode");
-  return Boolean(provided && provided === expected);
 }
 
 export function noStoreJson(body: unknown, status = 200) {
@@ -55,7 +54,7 @@ export async function ensureStorageBucket(): Promise<void> {
       STORAGE_BUCKET,
       {
         public: true,
-        fileSizeLimit: 10485760,
+        fileSizeLimit: MAX_IMAGE_BYTES,
         allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
       }
     );
@@ -73,8 +72,23 @@ export async function uploadBufferToSupabase(
   mimeType: string,
   filePrefix: string
 ): Promise<string> {
-  const rawExt = mimeType.split("/")[1]?.toLowerCase() || "jpg";
-  const ext = rawExt === "jpeg" ? "jpg" : rawExt;
+  const normalizedMime = normalizeImageMime(mimeType);
+  if (!normalizedMime) {
+    throw new Error("Unsupported image format. Only PNG, JPEG, and WebP are allowed.");
+  }
+  if (buffer.length > MAX_IMAGE_BYTES) {
+    throw new Error("Image file size must be 5 MB or less.");
+  }
+  if (!verifyImageMagicBytes(buffer, normalizedMime)) {
+    throw new Error("Uploaded file content does not match its declared image type.");
+  }
+
+  const ext =
+    normalizedMime === "image/png"
+      ? "png"
+      : normalizedMime === "image/webp"
+        ? "webp"
+        : "jpg";
   const objectPath = `${filePrefix}.${ext}`;
 
   await ensureStorageBucket();
@@ -82,7 +96,7 @@ export async function uploadBufferToSupabase(
   const { error: uploadError } = await supabaseAdmin.storage
     .from(STORAGE_BUCKET)
     .upload(objectPath, buffer, {
-      contentType: mimeType,
+      contentType: normalizedMime,
       upsert: true,
     });
 
@@ -101,10 +115,16 @@ export async function uploadImageToSupabase(
   imageData: string,
   filePrefix: string
 ): Promise<string> {
+  if (!imageData.startsWith("data:")) {
+    return imageData;
+  }
+
   const match = imageData.match(
-    /^data:(image\/(webp|jpeg|jpg|png));base64,(.+)$/i
+    /^data:(image\/(webp|jpeg|jpg|png));base64,([A-Za-z0-9+/=]+)$/i
   );
-  if (!match) return imageData;
+  if (!match) {
+    throw new Error("Unsupported or malformed image data URI.");
+  }
 
   const mimeType = match[1].toLowerCase();
   const buffer = Buffer.from(match[3], "base64");

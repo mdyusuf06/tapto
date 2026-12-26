@@ -1,20 +1,38 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { isSupabaseConfigured, supabaseAdmin } from "@/lib/supabaseAdmin";
+import {
+  MAX_IMAGE_BYTES,
+  normalizeImageMime,
+  verifyImageMagicBytes,
+} from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
 const STORAGE_BUCKET = "client-stands";
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
-const ALLOWED_TYPES: Record<string, string> = {
-  "image/png": "png",
-  "image/jpeg": "jpg",
-  "image/jpg": "jpg",
-  "image/webp": "webp",
-  "image/svg+xml": "svg",
-};
+export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rl = checkRateLimit({
+    namespace: "order-logo-upload",
+    key: ip,
+    limit: 10,
+    windowMs: 10 * 60 * 1000,
+  });
 
-export async function POST(request: Request) {
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many file uploads. Please wait a few minutes." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(rl.retryAfterSeconds),
+          "Cache-Control": "no-store",
+        },
+      }
+    );
+  }
+
   if (!isSupabaseConfigured) {
     return NextResponse.json(
       { fallback: true, message: "Supabase Storage is not configured." },
@@ -33,20 +51,37 @@ export async function POST(request: Request) {
       );
     }
 
-    const ext = ALLOWED_TYPES[file.type];
-    if (!ext) {
+    const normalizedMime = normalizeImageMime(file.type);
+    if (!normalizedMime) {
       return NextResponse.json(
-        { error: "Only PNG, JPEG, WebP, or SVG logo files are supported." },
+        { error: "Only PNG, JPEG, or WebP logo files are supported." },
         { status: 400 }
       );
     }
 
-    if (file.size > MAX_FILE_SIZE) {
+    if (file.size <= 0 || file.size > MAX_IMAGE_BYTES) {
       return NextResponse.json(
         { error: "Logo file must be under 5 MB." },
         { status: 400 }
       );
     }
+
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    if (!verifyImageMagicBytes(buffer, normalizedMime)) {
+      return NextResponse.json(
+        { error: "File contents do not match a valid PNG, JPEG, or WebP image." },
+        { status: 400 }
+      );
+    }
+
+    const ext =
+      normalizedMime === "image/png"
+        ? "png"
+        : normalizedMime === "image/webp"
+          ? "webp"
+          : "jpg";
 
     const rawBase = file.name.replace(/\.[^.]+$/, "");
     const safeSlug =
@@ -57,21 +92,20 @@ export async function POST(request: Request) {
         .slice(0, 40) || "logo";
 
     const objectPath = `order-logos/${Date.now()}-${safeSlug}.${ext}`;
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
 
-    // Ensure bucket exists if this is a fresh project
     const { data: buckets } = await supabaseAdmin.storage.listBuckets();
     if (!buckets?.some((b) => b.name === STORAGE_BUCKET)) {
       await supabaseAdmin.storage.createBucket(STORAGE_BUCKET, {
         public: true,
+        fileSizeLimit: MAX_IMAGE_BYTES,
+        allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
       });
     }
 
     const { error: uploadError } = await supabaseAdmin.storage
       .from(STORAGE_BUCKET)
       .upload(objectPath, buffer, {
-        contentType: file.type,
+        contentType: normalizedMime,
         upsert: true,
       });
 
@@ -87,9 +121,10 @@ export async function POST(request: Request) {
       .getPublicUrl(objectPath);
 
     return NextResponse.json({ url: urlData.publicUrl }, { status: 201 });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to upload logo.";
-    return NextResponse.json({ fallback: true, error: message }, { status: 500 });
+  } catch {
+    return NextResponse.json(
+      { fallback: true, error: "Failed to upload logo." },
+      { status: 500 }
+    );
   }
 }

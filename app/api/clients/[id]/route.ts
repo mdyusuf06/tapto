@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
-import { ClientDeployment } from "@/lib/tapto-data";
+import { verifyAdminRequest } from "@/lib/adminSession";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { isSupabaseConfigured } from "@/lib/supabaseAdmin";
+import { clientIdSchema, updateClientSchema } from "@/lib/validation";
 import {
   deleteClientRecord,
-  isAdminAuthorized,
   noStoreJson,
   updateClientRecord,
 } from "@/lib/clientsServer";
@@ -15,38 +16,55 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!isAdminAuthorized(request)) {
-    return noStoreJson({ error: "Unauthorized" }, 401);
-  }
-
-  if (!isSupabaseConfigured) {
+  const auth = await verifyAdminRequest(request);
+  if (!auth.authorized) {
     return noStoreJson(
-      {
-        error:
-          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
-      },
-      500
+      { error: auth.status === 403 ? "Forbidden" : "Unauthorized" },
+      auth.status
     );
   }
 
+  const rl = checkRateLimit({
+    namespace: "admin-clients-write",
+    key: getClientIp(request),
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return noStoreJson({ error: "Too many requests. Please slow down." }, 429);
+  }
+
+  if (!isSupabaseConfigured) {
+    return noStoreJson({ error: "Service configuration is incomplete." }, 500);
+  }
+
   try {
-    const { id } = await context.params;
-    const body = (await request.json()) as {
-      originalName?: string;
-      companyName?: string;
-      clientName?: string;
-      category?: ClientDeployment["category"];
-      productGiven?: string;
-      productType?: string;
-      image?: string;
-      images?: string[];
-    };
+    const { id: rawId } = await context.params;
+    const parsedId = clientIdSchema.safeParse(rawId);
+    if (!parsedId.success) {
+      return noStoreJson({ error: "Invalid client id." }, 400);
+    }
 
-    const companyName = (body.companyName ?? body.clientName)?.trim();
-    const category = body.category;
-    const productGiven = (body.productGiven ?? body.productType)?.trim();
+    const rawBody = await request.json();
+    const parsed = updateClientSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return noStoreJson(
+        {
+          error: parsed.error.issues[0]?.message || "Invalid update payload.",
+        },
+        400
+      );
+    }
 
-    if (!id || !companyName || !category || !productGiven) {
+    const companyName = (
+      parsed.data.companyName ?? parsed.data.clientName
+    )?.trim();
+    const category = parsed.data.category;
+    const productGiven = (
+      parsed.data.productGiven ?? parsed.data.productType
+    )?.trim();
+
+    if (!companyName || !category || !productGiven) {
       return noStoreJson(
         { error: "id, clientName, category, and productType are required." },
         400
@@ -54,13 +72,13 @@ export async function PATCH(
     }
 
     const result = await updateClientRecord({
-      id,
-      originalName: body.originalName,
+      id: parsedId.data,
+      originalName: parsed.data.originalName,
       companyName,
       category,
       productGiven,
-      image: body.image,
-      images: body.images,
+      image: parsed.data.image,
+      images: parsed.data.images,
     });
 
     return noStoreJson({
@@ -78,27 +96,36 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!isAdminAuthorized(request)) {
-    return noStoreJson({ error: "Unauthorized" }, 401);
-  }
-
-  if (!isSupabaseConfigured) {
+  const auth = await verifyAdminRequest(request);
+  if (!auth.authorized) {
     return noStoreJson(
-      {
-        error:
-          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
-      },
-      500
+      { error: auth.status === 403 ? "Forbidden" : "Unauthorized" },
+      auth.status
     );
   }
 
+  const rl = checkRateLimit({
+    namespace: "admin-clients-write",
+    key: getClientIp(request),
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return noStoreJson({ error: "Too many requests. Please slow down." }, 429);
+  }
+
+  if (!isSupabaseConfigured) {
+    return noStoreJson({ error: "Service configuration is incomplete." }, 500);
+  }
+
   try {
-    const { id } = await context.params;
-    if (!id) {
-      return noStoreJson({ error: "Missing client id." }, 400);
+    const { id: rawId } = await context.params;
+    const parsedId = clientIdSchema.safeParse(rawId);
+    if (!parsedId.success) {
+      return noStoreJson({ error: "Invalid client id." }, 400);
     }
 
-    const result = await deleteClientRecord(id);
+    const result = await deleteClientRecord(parsedId.data);
     return noStoreJson({
       ...result,
       persisted: "supabase",

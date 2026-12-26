@@ -124,10 +124,9 @@ function OrderBuilderInner() {
       "image/jpeg",
       "image/jpg",
       "image/webp",
-      "image/svg+xml",
     ];
     if (!validTypes.includes(file.type)) {
-      setErrorMsg("Please select a PNG, JPG, WebP, or SVG logo file.");
+      setErrorMsg("Please select a PNG, JPG, or WebP logo file.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -205,6 +204,37 @@ function OrderBuilderInner() {
       } catch {
         // Fallback gracefully to filename reminder in WhatsApp message
       }
+    }
+
+    try {
+      const orderRes = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: selectedProduct,
+          productName: activeOption.name,
+          name: name.trim(),
+          companyName: companyName.trim(),
+          phone: phone.trim(),
+          quantity: parsedQty,
+          upiId: upiId.trim(),
+          googleMapsLink: googleMapsLink.trim(),
+          instagramHandle: instagramHandle.trim(),
+          customRequirements: customRequirements.trim(),
+          logoUrl: uploadedLogoUrl || "",
+          notes: notes.trim(),
+        }),
+      });
+      if (!orderRes.ok) {
+        const errJson = (await orderRes.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        setErrorMsg(errJson.error || "Please check your order details.");
+        setIsSubmitting(false);
+        return;
+      }
+    } catch {
+      // Allow WhatsApp fallback if network temporarily fails
     }
 
     const lines: string[] = [
@@ -579,7 +609,7 @@ function OrderBuilderInner() {
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    accept="image/png,image/jpeg,image/webp"
                     onChange={(e) => handleFilePick(e.target.files?.[0])}
                     className="hidden"
                   />

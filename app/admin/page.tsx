@@ -27,8 +27,6 @@ import {
 } from "@/lib/tapto-data";
 import ImageCropModal, { CropResult } from "@/components/ImageCropModal";
 
-const SESSION_PASSCODE_KEY = "tapto_admin_passcode_v1";
-
 const UPLOAD_CATEGORIES = CLIENT_CATEGORIES.filter(
   (c): c is Exclude<(typeof CLIENT_CATEGORIES)[number], "All"> => c !== "All"
 );
@@ -85,8 +83,14 @@ async function compressImageClientSide(file: File): Promise<CropResult> {
 }
 
 export default function AdminPage() {
+  const [authMode, setAuthMode] = useState<"passcode" | "email">("passcode");
+  const [supabaseAuthEnabled, setSupabaseAuthEnabled] = useState(false);
+  const [passcodeEnabled, setPasscodeEnabled] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [passcode, setPasscode] = useState("");
-  const [savedPasscode, setSavedPasscode] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authChecking, setAuthChecking] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -180,12 +184,31 @@ export default function AdminPage() {
   useEffect(() => {
     let active = true;
     async function restoreSession() {
-      const existingSession = window.sessionStorage.getItem(SESSION_PASSCODE_KEY);
-      if (!existingSession) return;
-      await fetchClients();
-      if (active) {
-        setSavedPasscode(existingSession);
-        void checkHealth();
+      try {
+        const res = await fetch("/api/admin/auth", { cache: "no-store" });
+        const data = (await res.json()) as {
+          authenticated?: boolean;
+          supabaseAuthEnabled?: boolean;
+          passcodeEnabled?: boolean;
+        };
+        if (!active) return;
+
+        const supaOn = Boolean(data.supabaseAuthEnabled);
+        const passOn = Boolean(data.passcodeEnabled);
+        setSupabaseAuthEnabled(supaOn);
+        setPasscodeEnabled(passOn);
+        if (supaOn && !passOn) {
+          setAuthMode("email");
+        }
+
+        if (res.ok && data.authenticated) {
+          setIsAuthenticated(true);
+          await Promise.all([fetchClients(), checkHealth()]);
+        }
+      } catch {
+        // Unauthenticated
+      } finally {
+        if (active) setAuthChecking(false);
       }
     }
     restoreSession();
@@ -199,36 +222,39 @@ export default function AdminPage() {
     setAuthLoading(true);
     setAuthError(null);
     try {
+      const payload =
+        authMode === "email"
+          ? { email: email.trim(), password }
+          : { passcode };
+
       const res = await fetch("/api/admin/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passcode }),
+        body: JSON.stringify(payload),
       });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (res.ok) {
-        window.sessionStorage.setItem(SESSION_PASSCODE_KEY, passcode);
-        setSavedPasscode(passcode);
+        setIsAuthenticated(true);
         setPasscode("");
+        setPassword("");
         await Promise.all([fetchClients(), checkHealth()]);
       } else {
-        setAuthError("Incorrect passcode. Default is tapto2026.");
+        setAuthError(data.error || "Authentication failed.");
       }
     } catch {
-      if (passcode === "tapto2026") {
-        window.sessionStorage.setItem(SESSION_PASSCODE_KEY, passcode);
-        setSavedPasscode(passcode);
-        setPasscode("");
-        await Promise.all([fetchClients(), checkHealth()]);
-      } else {
-        setAuthError("Unable to verify passcode.");
-      }
+      setAuthError("Unable to reach authentication server.");
     } finally {
       setAuthLoading(false);
     }
   };
 
-  const handleLogout = () => {
-    window.sessionStorage.removeItem(SESSION_PASSCODE_KEY);
-    setSavedPasscode(null);
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/admin/auth", { method: "DELETE" });
+    } catch {
+      // Ignore network errors on logout
+    }
+    setIsAuthenticated(false);
   };
 
   const closeCropModal = () => {
@@ -324,7 +350,7 @@ export default function AdminPage() {
 
   const handleAddClient = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!companyName.trim() || queuedPhotos.length === 0 || !savedPasscode) {
+    if (!companyName.trim() || queuedPhotos.length === 0 || !isAuthenticated) {
       setStatusMessage(
         "Please provide a Client / Company Name and at least one image."
       );
@@ -356,9 +382,6 @@ export default function AdminPage() {
 
       const res = await fetch("/api/clients", {
         method: "POST",
-        headers: {
-          "x-admin-passcode": savedPasscode,
-        },
         body: formData,
       });
 
@@ -390,7 +413,7 @@ export default function AdminPage() {
   };
 
   const handleSeedDefaults = async () => {
-    if (!savedPasscode) return;
+    if (!isAuthenticated) return;
     setIsSeeding(true);
     setErrorBanner(null);
     try {
@@ -398,7 +421,6 @@ export default function AdminPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-passcode": savedPasscode,
         },
         body: JSON.stringify({ action: "seed" }),
       });
@@ -422,14 +444,13 @@ export default function AdminPage() {
   };
 
   const syncListUpdate = async (updatedList: ClientDeployment[]) => {
-    if (!savedPasscode) return;
+    if (!isAuthenticated) return;
     setClients(updatedList);
     try {
       const res = await fetch("/api/clients", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-passcode": savedPasscode,
         },
         body: JSON.stringify({ clients: updatedList }),
       });
@@ -509,11 +530,10 @@ export default function AdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!savedPasscode) return;
+    if (!isAuthenticated) return;
     try {
       const res = await fetch(`/api/clients?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: { "x-admin-passcode": savedPasscode },
       });
       const data = (await res.json()) as {
         clients?: ClientDeployment[];
@@ -601,7 +621,7 @@ export default function AdminPage() {
   };
 
   const saveEdit = async (id: string) => {
-    if (!savedPasscode || savingEditId) return;
+    if (!isAuthenticated || savingEditId) return;
     setSavingEditId(id);
     setEditError(null);
     setErrorBanner(null);
@@ -610,7 +630,6 @@ export default function AdminPage() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-passcode": savedPasscode,
         },
         body: JSON.stringify({
           id,
@@ -650,8 +669,17 @@ export default function AdminPage() {
     }
   };
 
-  // Passcode Gate Screen
-  if (!savedPasscode) {
+  // Session check loading screen
+  if (authChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F4F7FB]">
+        <Loader2 className="h-7 w-7 animate-spin text-[#0066FF]" />
+      </div>
+    );
+  }
+
+  // Server-Verified Auth Gate Screen
+  if (!isAuthenticated) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#F4F7FB] px-4">
         <div className="swiss-card w-full max-w-md rounded-3xl p-8">
@@ -672,27 +700,96 @@ export default function AdminPage() {
             Client Portfolio Manager
           </h1>
           <p className="mt-1.5 text-xs leading-relaxed text-[#071324]/65">
-            Enter your admin passcode to upload, crop, reorder, or manage Tapto client installations.
+            Sign in with authorized admin credentials to manage Tapto client installations.
           </p>
 
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            <div>
-              <label
-                htmlFor="admin-passcode"
-                className="mb-1.5 block text-xs font-semibold text-[#071324]"
+          {supabaseAuthEnabled && passcodeEnabled && (
+            <div className="mt-5 grid grid-cols-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setAuthMode("email")}
+                className={`cursor-pointer rounded-lg py-2 transition-colors ${
+                  authMode === "email"
+                    ? "bg-white text-[#071324] shadow-xs"
+                    : "text-slate-500"
+                }`}
+              >
+                Admin Email
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthMode("passcode")}
+                className={`cursor-pointer rounded-lg py-2 transition-colors ${
+                  authMode === "passcode"
+                    ? "bg-white text-[#071324] shadow-xs"
+                    : "text-slate-500"
+                }`}
               >
                 Passcode
-              </label>
-              <input
-                id="admin-passcode"
-                type="password"
-                required
-                value={passcode}
-                onChange={(e) => setPasscode(e.target.value)}
-                placeholder="Enter passcode"
-                className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#071324] outline-none focus:border-[#0066FF] focus:bg-white"
-              />
+              </button>
             </div>
+          )}
+
+          <form onSubmit={handleLogin} className="mt-6 space-y-4">
+            {authMode === "email" && supabaseAuthEnabled ? (
+              <>
+                <div>
+                  <label
+                    htmlFor="admin-email"
+                    className="mb-1.5 block text-xs font-semibold text-[#071324]"
+                  >
+                    Admin Email
+                  </label>
+                  <input
+                    id="admin-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@tapto.co.in"
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#071324] outline-none focus:border-[#0066FF] focus:bg-white"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="admin-password"
+                    className="mb-1.5 block text-xs font-semibold text-[#071324]"
+                  >
+                    Password
+                  </label>
+                  <input
+                    id="admin-password"
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password"
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#071324] outline-none focus:border-[#0066FF] focus:bg-white"
+                  />
+                </div>
+              </>
+            ) : (
+              <div>
+                <label
+                  htmlFor="admin-passcode"
+                  className="mb-1.5 block text-xs font-semibold text-[#071324]"
+                >
+                  Passcode
+                </label>
+                <input
+                  id="admin-passcode"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={passcode}
+                  onChange={(e) => setPasscode(e.target.value)}
+                  placeholder="Enter admin passcode"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#071324] outline-none focus:border-[#0066FF] focus:bg-white"
+                />
+              </div>
+            )}
 
             {authError && (
               <p className="rounded-xl bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-600">

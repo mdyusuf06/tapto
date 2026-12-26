@@ -10,9 +10,10 @@ export default function ContactEnquiryForm() {
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
@@ -29,6 +30,30 @@ export default function ContactEnquiryForm() {
       return;
     }
 
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          businessName: businessName.trim(),
+          phone: phone.trim(),
+          message: message.trim(),
+        }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        setErrorMsg(data.error || "Please check your enquiry details.");
+        setIsSubmitting(false);
+        return;
+      }
+    } catch {
+      // Allow WhatsApp fallback if network temporarily fails
+    }
+
     const lines = [
       `Hello Tapto Team! Quick website enquiry:`,
       ``,
@@ -41,6 +66,7 @@ export default function ContactEnquiryForm() {
     const waUrl = `https://wa.me/916360370631?text=${encodeURIComponent(
       lines.join("\n")
     )}`;
+    setIsSubmitting(false);
     setSubmittedUrl(waUrl);
     window.open(waUrl, "_blank", "noopener,noreferrer");
   };
@@ -130,10 +156,11 @@ export default function ContactEnquiryForm() {
       <div className="mt-5 space-y-3">
         <motion.button
           type="submit"
+          disabled={isSubmitting}
           whileTap={{ scale: 0.97 }}
-          className="inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0066FF] px-6 text-[15px] font-bold text-white shadow-md shadow-[#0066FF]/25 transition-colors hover:bg-[#0052CC]"
+          className="inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0066FF] px-6 text-[15px] font-bold text-white shadow-md shadow-[#0066FF]/25 transition-colors hover:bg-[#0052CC] disabled:opacity-60"
         >
-          <span>Send Enquiry on WhatsApp</span>
+          <span>{isSubmitting ? "Sending..." : "Send Enquiry on WhatsApp"}</span>
           <ArrowRight className="h-4 w-4" />
         </motion.button>
 

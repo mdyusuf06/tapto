@@ -1,12 +1,22 @@
 import { NextRequest } from "next/server";
 import crypto from "crypto";
 import { ClientDeployment, DEFAULT_CLIENTS } from "@/lib/tapto-data";
+import { verifyAdminRequest } from "@/lib/adminSession";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { isSupabaseConfigured, supabaseAdmin } from "@/lib/supabaseAdmin";
+import {
+  MAX_IMAGE_BYTES,
+  clientCategorySchema,
+  clientIdSchema,
+  createClientJsonSchema,
+  normalizeImageMime,
+  reorderClientsSchema,
+  updateClientSchema,
+} from "@/lib/validation";
 import {
   deleteClientRecord,
   fetchOrderedRows,
   groupRowsToClients,
-  isAdminAuthorized,
   noStoreJson,
   revalidateClientPages,
   seedDefaultClientsIfMissing,
@@ -23,8 +33,7 @@ export async function GET() {
   if (!isSupabaseConfigured) {
     return noStoreJson(
       {
-        error:
-          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
+        error: "Service configuration is incomplete.",
       },
       500
     );
@@ -52,18 +61,26 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAdminAuthorized(request)) {
-    return noStoreJson({ error: "Unauthorized" }, 401);
+  const auth = await verifyAdminRequest(request);
+  if (!auth.authorized) {
+    return noStoreJson(
+      { error: auth.status === 403 ? "Forbidden" : "Unauthorized" },
+      auth.status
+    );
+  }
+
+  const rl = checkRateLimit({
+    namespace: "admin-clients-write",
+    key: getClientIp(request),
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return noStoreJson({ error: "Too many requests. Please slow down." }, 429);
   }
 
   if (!isSupabaseConfigured) {
-    return noStoreJson(
-      {
-        error:
-          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
-      },
-      500
-    );
+    return noStoreJson({ error: "Service configuration is incomplete." }, 500);
   }
 
   try {
@@ -77,15 +94,31 @@ export async function POST(request: NextRequest) {
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
-      companyName = String(
+      const rawName = String(
         formData.get("clientName") ?? formData.get("companyName") ?? ""
       ).trim();
-      category = String(
-        formData.get("category") ?? ""
-      ).trim() as ClientDeployment["category"];
-      productGiven = String(
+      const rawCategory = String(formData.get("category") ?? "").trim();
+      const rawProduct = String(
         formData.get("productType") ?? formData.get("productGiven") ?? ""
       ).trim();
+
+      const catParsed = clientCategorySchema.safeParse(rawCategory);
+      if (
+        !rawName ||
+        rawName.length > 120 ||
+        !catParsed.success ||
+        !rawProduct ||
+        rawProduct.length > 160
+      ) {
+        return noStoreJson(
+          { error: "Valid clientName, category, and productType are required." },
+          400
+        );
+      }
+
+      companyName = rawName;
+      category = catParsed.data;
+      productGiven = rawProduct;
 
       const filesFromMulti = formData
         .getAll("files")
@@ -98,11 +131,26 @@ export async function POST(request: NextRequest) {
             ? [singleFile]
             : [];
 
-      if (!companyName || !category || !productGiven || files.length === 0) {
+      if (files.length === 0 || files.length > 10) {
         return noStoreJson(
-          { error: "All fields and at least one image file are required." },
+          { error: "Attach between 1 and 10 PNG, JPEG, or WebP files." },
           400
         );
+      }
+
+      for (const file of files) {
+        if (!normalizeImageMime(file.type)) {
+          return noStoreJson(
+            { error: "Only PNG, JPEG, and WebP images are permitted." },
+            400
+          );
+        }
+        if (file.size > MAX_IMAGE_BYTES) {
+          return noStoreJson(
+            { error: "Each image must be 5 MB or smaller." },
+            400
+          );
+        }
       }
 
       const slug = slugify(companyName);
@@ -111,24 +159,15 @@ export async function POST(request: NextRequest) {
           const arrayBuffer = await file.arrayBuffer();
           return uploadBufferToSupabase(
             Buffer.from(arrayBuffer),
-            file.type || "image/jpeg",
+            file.type,
             `${slug}-${stamp}-${idx + 1}`
           );
         })
       );
     } else {
-      const body = (await request.json()) as {
-        action?: string;
-        companyName?: string;
-        clientName?: string;
-        category?: ClientDeployment["category"];
-        productGiven?: string;
-        productType?: string;
-        imageData?: string;
-        imagesData?: string[];
-      };
+      const rawBody = (await request.json()) as Record<string, unknown>;
 
-      if (body.action === "seed") {
+      if (rawBody?.action === "seed") {
         const updatedRows = await seedDefaultClientsIfMissing();
         const clients = groupRowsToClients(updatedRows);
         revalidateClientPages();
@@ -142,15 +181,26 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      companyName = (body.companyName ?? body.clientName)?.trim();
-      category = body.category;
-      productGiven = (body.productGiven ?? body.productType)?.trim();
+      const parsed = createClientJsonSchema.safeParse(rawBody);
+      if (!parsed.success) {
+        return noStoreJson(
+          {
+            error:
+              parsed.error.issues[0]?.message || "Invalid client payload.",
+          },
+          400
+        );
+      }
+
+      companyName = (parsed.data.companyName ?? parsed.data.clientName)?.trim();
+      category = parsed.data.category;
+      productGiven = (parsed.data.productGiven ?? parsed.data.productType)?.trim();
 
       const rawImages =
-        Array.isArray(body.imagesData) && body.imagesData.length > 0
-          ? body.imagesData
-          : body.imageData
-            ? [body.imageData]
+        parsed.data.imagesData && parsed.data.imagesData.length > 0
+          ? parsed.data.imagesData
+          : parsed.data.imageData
+            ? [parsed.data.imageData]
             : [];
 
       if (!companyName || !category || !productGiven || rawImages.length === 0) {
@@ -168,7 +218,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // If DB was empty before first upload, seed defaults first so existing gallery cards stay intact
     const preExisting = await fetchOrderedRows();
     if (preExisting.length === 0) {
       await seedDefaultClientsIfMissing();
@@ -213,37 +262,48 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  if (!isAdminAuthorized(request)) {
-    return noStoreJson({ error: "Unauthorized" }, 401);
-  }
-
-  if (!isSupabaseConfigured) {
+  const auth = await verifyAdminRequest(request);
+  if (!auth.authorized) {
     return noStoreJson(
-      {
-        error:
-          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
-      },
-      500
+      { error: auth.status === 403 ? "Forbidden" : "Unauthorized" },
+      auth.status
     );
   }
 
-  try {
-    const body = (await request.json()) as {
-      id?: string;
-      originalName?: string;
-      companyName?: string;
-      clientName?: string;
-      category?: ClientDeployment["category"];
-      productGiven?: string;
-      productType?: string;
-      image?: string;
-      images?: string[];
-    };
+  const rl = checkRateLimit({
+    namespace: "admin-clients-write",
+    key: getClientIp(request),
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return noStoreJson({ error: "Too many requests. Please slow down." }, 429);
+  }
 
-    const id = body.id;
-    const companyName = (body.companyName ?? body.clientName)?.trim();
-    const category = body.category;
-    const productGiven = (body.productGiven ?? body.productType)?.trim();
+  if (!isSupabaseConfigured) {
+    return noStoreJson({ error: "Service configuration is incomplete." }, 500);
+  }
+
+  try {
+    const rawBody = await request.json();
+    const parsed = updateClientSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return noStoreJson(
+        {
+          error: parsed.error.issues[0]?.message || "Invalid update payload.",
+        },
+        400
+      );
+    }
+
+    const id = parsed.data.id;
+    const companyName = (
+      parsed.data.companyName ?? parsed.data.clientName
+    )?.trim();
+    const category = parsed.data.category;
+    const productGiven = (
+      parsed.data.productGiven ?? parsed.data.productType
+    )?.trim();
 
     if (!id || !companyName || !category || !productGiven) {
       return noStoreJson(
@@ -254,12 +314,12 @@ export async function PATCH(request: NextRequest) {
 
     const result = await updateClientRecord({
       id,
-      originalName: body.originalName,
+      originalName: parsed.data.originalName,
       companyName,
       category,
       productGiven,
-      image: body.image,
-      images: body.images,
+      image: parsed.data.image,
+      images: parsed.data.images,
     });
 
     return noStoreJson({
@@ -274,24 +334,38 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  if (!isAdminAuthorized(request)) {
-    return noStoreJson({ error: "Unauthorized" }, 401);
-  }
-
-  if (!isSupabaseConfigured) {
+  const auth = await verifyAdminRequest(request);
+  if (!auth.authorized) {
     return noStoreJson(
-      {
-        error:
-          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
-      },
-      500
+      { error: auth.status === 403 ? "Forbidden" : "Unauthorized" },
+      auth.status
     );
   }
 
+  const rl = checkRateLimit({
+    namespace: "admin-clients-write",
+    key: getClientIp(request),
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return noStoreJson({ error: "Too many requests. Please slow down." }, 429);
+  }
+
+  if (!isSupabaseConfigured) {
+    return noStoreJson({ error: "Service configuration is incomplete." }, 500);
+  }
+
   try {
-    const body = (await request.json()) as { clients?: ClientDeployment[] };
-    if (!Array.isArray(body.clients)) {
-      return noStoreJson({ error: "Invalid clients array." }, 400);
+    const rawBody = await request.json();
+    const parsed = reorderClientsSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return noStoreJson(
+        {
+          error: parsed.error.issues[0]?.message || "Invalid clients array.",
+        },
+        400
+      );
     }
 
     let existingRows = await fetchOrderedRows();
@@ -300,7 +374,7 @@ export async function PUT(request: NextRequest) {
     }
 
     let timeCursor = Date.now();
-    for (const client of body.clients) {
+    for (const client of parsed.data.clients) {
       const key = client.companyName.trim().toLowerCase();
       const matchingRows = existingRows.filter(
         (r) => r.client_name.trim().toLowerCase() === key
@@ -335,27 +409,36 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!isAdminAuthorized(request)) {
-    return noStoreJson({ error: "Unauthorized" }, 401);
-  }
-
-  if (!isSupabaseConfigured) {
+  const auth = await verifyAdminRequest(request);
+  if (!auth.authorized) {
     return noStoreJson(
-      {
-        error:
-          "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are missing.",
-      },
-      500
+      { error: auth.status === 403 ? "Forbidden" : "Unauthorized" },
+      auth.status
     );
   }
 
+  const rl = checkRateLimit({
+    namespace: "admin-clients-write",
+    key: getClientIp(request),
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return noStoreJson({ error: "Too many requests. Please slow down." }, 429);
+  }
+
+  if (!isSupabaseConfigured) {
+    return noStoreJson({ error: "Service configuration is incomplete." }, 500);
+  }
+
   try {
-    const id = request.nextUrl.searchParams.get("id");
-    if (!id) {
-      return noStoreJson({ error: "Missing client id." }, 400);
+    const rawId = request.nextUrl.searchParams.get("id");
+    const parsedId = clientIdSchema.safeParse(rawId);
+    if (!parsedId.success) {
+      return noStoreJson({ error: "Missing or invalid client id." }, 400);
     }
 
-    const result = await deleteClientRecord(id);
+    const result = await deleteClientRecord(parsedId.data);
     return noStoreJson({
       ...result,
       persisted: "supabase",
